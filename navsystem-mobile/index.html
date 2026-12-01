@@ -671,6 +671,7 @@
     if (!raf && capped) { capped = false; render(); }
   }
 
+  let blurPrev = 0, blurPrevY = 0;
   function render() {
     const y = lastY, ease = EASES[cfg.ease] || EASES.linear;
     const tbY = STATUS_H - u;                          // 42 → −64
@@ -682,7 +683,12 @@
     // Solo barra (Home horizontal y Section): con la barra fuera queda la StatusBar en Degree (sin blur);
     // el blur entra con la barra desde el borde superior.
     const barIn = barOnly ? clamp((TB_OUT - u) / TOPBAR_H) : 1;
-    let blur = ease(clamp(overlap / cfg.dBlur)) * barIn;
+    // Solo barra: el blur sigue a lo que la barra va «adelantada» respecto al contenido (y − u). Al bajar la barra sale
+    // pegada al contenido (u = y) y el blur queda a 0: así no aparece un blur parcial sobre la StatusBar mientras sale.
+    let blur = barOnly ? ease(clamp((y - u - 1) / cfg.dBlur)) * barIn : ease(clamp(overlap / cfg.dBlur));
+    // Al bajar el blur nunca crece (solo puede irse con la barra): evita un blur parcial sobre la StatusBar mientras sale.
+    if (barOnly && y > blurPrevY) blur = Math.min(blur, blurPrev);
+    blurPrevY = y; blurPrev = blur;
     // Detail: la TabsRow sube con el contenido y se ancla bajo la cabecera visible (StatusBar + TopBar si está).
     // El blur arranca en 0 cuando se ancla y llega al 100% en D2 (como el FilterSet en Home).
     let tabsY = 0, tabsPinned = false;
