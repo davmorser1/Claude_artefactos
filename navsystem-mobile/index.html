@@ -159,7 +159,7 @@
   .layer{position:absolute;left:0;width:100%;pointer-events:none}
   .layer *{pointer-events:auto}
   .statusbar{top:0;height:42px;z-index:30}
-  .sb-bg{position:absolute;left:0;top:0;height:100%;width:360px;transform-origin:0 0;transform:scaleX(var(--sbx,1));background:linear-gradient(350.85deg,rgba(0,0,0,0.000) 0.0px,rgba(0,0,0,0.000) 28.1px,rgba(0,0,0,0.160) 47.9px) 0 0/50% 100% no-repeat,linear-gradient(9.15deg,rgba(0,0,0,0.000) 0.0px,rgba(0,0,0,0.000) 28.1px,rgba(0,0,0,0.160) 47.9px) 100% 0/50% 100% no-repeat;opacity:0}
+  .sb-bg{position:absolute;left:0;top:0;height:100%;width:360px;transform-origin:0 0;transform:scaleX(var(--sbx,1));background:radial-gradient(8058px 80.50px at 180.0px 42.00px,rgba(0,0,0,0.0000) 0.00%,rgba(0,0,0,0.0074) 6.67%,rgba(0,0,0,0.0305) 13.33%,rgba(0,0,0,0.0702) 20.00%,rgba(0,0,0,0.1268) 26.67%,rgba(0,0,0,0.1993) 33.33%,rgba(0,0,0,0.2854) 40.00%,rgba(0,0,0,0.3807) 46.67%,rgba(0,0,0,0.4793) 53.33%,rgba(0,0,0,0.5746) 60.00%,rgba(0,0,0,0.6607) 66.67%,rgba(0,0,0,0.7332) 73.33%,rgba(0,0,0,0.7898) 80.00%,rgba(0,0,0,0.8295) 86.67%,rgba(0,0,0,0.8526) 93.33%,rgba(0,0,0,0.8600) 100.00%);opacity:0}
   .hdr-blur{top:0;height:170px;z-index:5;background:rgba(0,0,0,.75);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;visibility:hidden}
   .sb-row{position:relative;height:42px;display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
   .sb-time{font-size:14px;font-weight:500;letter-spacing:.1px;color:#fff}
@@ -433,7 +433,7 @@
       <h3>StatusBarAndroid · 42px</h3>
       <div class="swatches">
         <div class="sw"><div class="pv"></div><div class="l"><b>Transparent</b><br>bg rgba(0,0,0,0)</div></div>
-        <div class="sw"><div class="pv"><i style="background:linear-gradient(350.85deg,rgba(0,0,0,0.000) 0.0px,rgba(0,0,0,0.000) 28.1px,rgba(0,0,0,0.160) 47.9px) 0 0/50% 100% no-repeat,linear-gradient(9.15deg,rgba(0,0,0,0.000) 0.0px,rgba(0,0,0,0.000) 28.1px,rgba(0,0,0,0.160) 47.9px) 100% 0/50% 100% no-repeat;width:360px;transform-origin:0 0;transform:scaleX(var(--pvx,1))"></i></div><div class="l"><b>Degree</b><br>diamante: transparente abajo al centro → negro 16% hacia las esquinas superiores</div></div>
+        <div class="sw"><div class="pv"><i style="background:radial-gradient(8058px 80.50px at 180.0px 42.00px,rgba(0,0,0,0.0000) 0.00%,rgba(0,0,0,0.0074) 6.67%,rgba(0,0,0,0.0305) 13.33%,rgba(0,0,0,0.0702) 20.00%,rgba(0,0,0,0.1268) 26.67%,rgba(0,0,0,0.1993) 33.33%,rgba(0,0,0,0.2854) 40.00%,rgba(0,0,0,0.3807) 46.67%,rgba(0,0,0,0.4793) 53.33%,rgba(0,0,0,0.5746) 60.00%,rgba(0,0,0,0.6607) 66.67%,rgba(0,0,0,0.7332) 73.33%,rgba(0,0,0,0.7898) 80.00%,rgba(0,0,0,0.8295) 86.67%,rgba(0,0,0,0.8526) 93.33%,rgba(0,0,0,0.8600) 100.00%);width:360px;transform-origin:0 0;transform:scaleX(var(--pvx,1))"></i></div><div class="l"><b>Degree</b><br>radial: transparente abajo → 86% arriba, con curva suave</div></div>
       </div>
       <h3>FilterSet · 64px</h3>
       <p>Solo Transparent. Sube con el contenido y se ancla bajo la StatusBar (y 42).</p>
@@ -932,7 +932,7 @@ FilterSet.y = max(42, TopBar.y + 64)
 overlap    = FilterSet.y − 106 + y                    // contenido bajo el header
 blur       = curve(clamp(overlap / D2))               // entra al juntarse, sale en el tramo final
 
-StatusBar.degree.opacity = grad              // diamante Figma (nodo 21212:214995, opacidad 16%), dos lineales espejo, escalado al ancho
+StatusBar.degree.opacity = grad              // radial Figma (nodo 21212:214996, opacidad 86%), escalado al ancho
 
 // Un solo elemento blur, por debajo de StatusBar, TopBar y FilterSet
 Blur.y            = 0
