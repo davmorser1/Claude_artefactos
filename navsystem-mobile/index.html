@@ -159,7 +159,7 @@
   .layer{position:absolute;left:0;width:100%;pointer-events:none}
   .layer *{pointer-events:auto}
   .statusbar{top:0;height:42px;z-index:30}
-  .sb-bg{position:absolute;inset:0;background:radial-gradient(1370% 371.4% at 48.2% 100.6%,rgba(0,0,0,0) 0%,rgba(0,0,0,.8) 100%);opacity:0}
+  .sb-bg{position:absolute;left:0;top:0;height:100%;width:360px;transform-origin:0 0;transform:scaleX(var(--sbx,1));background:conic-gradient(from 0deg at 180px -8px,rgba(0,0,0,1.000) 0deg,rgba(0,0,0,0.994) 5deg,rgba(0,0,0,0.987) 10deg,rgba(0,0,0,0.979) 15deg,rgba(0,0,0,0.971) 20deg,rgba(0,0,0,0.962) 25deg,rgba(0,0,0,0.953) 30deg,rgba(0,0,0,0.942) 35deg,rgba(0,0,0,0.931) 40deg,rgba(0,0,0,0.917) 45deg,rgba(0,0,0,0.902) 50deg,rgba(0,0,0,0.883) 55deg,rgba(0,0,0,0.860) 60deg,rgba(0,0,0,0.829) 65deg,rgba(0,0,0,0.789) 70deg,rgba(0,0,0,0.731) 75deg,rgba(0,0,0,0.647) 80deg,rgba(0,0,0,0.523) 85deg,rgba(0,0,0,0.362) 90deg,rgba(0,0,0,0.202) 95deg,rgba(0,0,0,0.078) 100deg,rgba(0,0,0,0.000) 105deg,rgba(0,0,0,0.000) 110deg,rgba(0,0,0,0.000) 115deg,rgba(0,0,0,0.000) 120deg,rgba(0,0,0,0.000) 125deg,rgba(0,0,0,0.000) 130deg,rgba(0,0,0,0.000) 135deg,rgba(0,0,0,0.000) 140deg,rgba(0,0,0,0.000) 145deg,rgba(0,0,0,0.000) 150deg,rgba(0,0,0,0.000) 155deg,rgba(0,0,0,0.000) 160deg,rgba(0,0,0,0.000) 165deg,rgba(0,0,0,0.000) 170deg,rgba(0,0,0,0.000) 175deg,rgba(0,0,0,0.000) 180deg,rgba(0,0,0,0.000) 185deg,rgba(0,0,0,0.000) 190deg,rgba(0,0,0,0.000) 195deg,rgba(0,0,0,0.000) 200deg,rgba(0,0,0,0.000) 205deg,rgba(0,0,0,0.000) 210deg,rgba(0,0,0,0.000) 215deg,rgba(0,0,0,0.000) 220deg,rgba(0,0,0,0.000) 225deg,rgba(0,0,0,0.000) 230deg,rgba(0,0,0,0.000) 235deg,rgba(0,0,0,0.000) 240deg,rgba(0,0,0,0.000) 245deg,rgba(0,0,0,0.000) 250deg,rgba(0,0,0,0.046) 255deg,rgba(0,0,0,0.126) 260deg,rgba(0,0,0,0.243) 265deg,rgba(0,0,0,0.395) 270deg,rgba(0,0,0,0.547) 275deg,rgba(0,0,0,0.664) 280deg,rgba(0,0,0,0.744) 285deg,rgba(0,0,0,0.798) 290deg,rgba(0,0,0,0.837) 295deg,rgba(0,0,0,0.866) 300deg,rgba(0,0,0,0.888) 305deg,rgba(0,0,0,0.905) 310deg,rgba(0,0,0,0.920) 315deg,rgba(0,0,0,0.933) 320deg,rgba(0,0,0,0.944) 325deg,rgba(0,0,0,0.953) 330deg,rgba(0,0,0,0.962) 335deg,rgba(0,0,0,0.971) 340deg,rgba(0,0,0,0.978) 345deg,rgba(0,0,0,0.986) 350deg,rgba(0,0,0,0.993) 355deg,rgba(0,0,0,1.000) 360deg);opacity:0}
   .hdr-blur{top:0;height:170px;z-index:5;background:rgba(0,0,0,.75);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;visibility:hidden}
   .sb-row{position:relative;height:42px;display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
   .sb-time{font-size:14px;font-weight:500;letter-spacing:.1px;color:#fff}
@@ -433,7 +433,7 @@
       <h3>StatusBarAndroid · 42px</h3>
       <div class="swatches">
         <div class="sw"><div class="pv"></div><div class="l"><b>Transparent</b><br>bg rgba(0,0,0,0)</div></div>
-        <div class="sw"><div class="pv"><i style="background:radial-gradient(1370% 371.4% at 48.2% 100.6%,rgba(0,0,0,0) 0%,rgba(0,0,0,.8) 100%)"></i></div><div class="l"><b>Degree</b><br>radial: 0 en el borde inferior → 0.8 hacia fuera</div></div>
+        <div class="sw"><div class="pv"><i style="background:conic-gradient(from 0deg at 180px -8px,rgba(0,0,0,1.000) 0deg,rgba(0,0,0,0.994) 5deg,rgba(0,0,0,0.987) 10deg,rgba(0,0,0,0.979) 15deg,rgba(0,0,0,0.971) 20deg,rgba(0,0,0,0.962) 25deg,rgba(0,0,0,0.953) 30deg,rgba(0,0,0,0.942) 35deg,rgba(0,0,0,0.931) 40deg,rgba(0,0,0,0.917) 45deg,rgba(0,0,0,0.902) 50deg,rgba(0,0,0,0.883) 55deg,rgba(0,0,0,0.860) 60deg,rgba(0,0,0,0.829) 65deg,rgba(0,0,0,0.789) 70deg,rgba(0,0,0,0.731) 75deg,rgba(0,0,0,0.647) 80deg,rgba(0,0,0,0.523) 85deg,rgba(0,0,0,0.362) 90deg,rgba(0,0,0,0.202) 95deg,rgba(0,0,0,0.078) 100deg,rgba(0,0,0,0.000) 105deg,rgba(0,0,0,0.000) 110deg,rgba(0,0,0,0.000) 115deg,rgba(0,0,0,0.000) 120deg,rgba(0,0,0,0.000) 125deg,rgba(0,0,0,0.000) 130deg,rgba(0,0,0,0.000) 135deg,rgba(0,0,0,0.000) 140deg,rgba(0,0,0,0.000) 145deg,rgba(0,0,0,0.000) 150deg,rgba(0,0,0,0.000) 155deg,rgba(0,0,0,0.000) 160deg,rgba(0,0,0,0.000) 165deg,rgba(0,0,0,0.000) 170deg,rgba(0,0,0,0.000) 175deg,rgba(0,0,0,0.000) 180deg,rgba(0,0,0,0.000) 185deg,rgba(0,0,0,0.000) 190deg,rgba(0,0,0,0.000) 195deg,rgba(0,0,0,0.000) 200deg,rgba(0,0,0,0.000) 205deg,rgba(0,0,0,0.000) 210deg,rgba(0,0,0,0.000) 215deg,rgba(0,0,0,0.000) 220deg,rgba(0,0,0,0.000) 225deg,rgba(0,0,0,0.000) 230deg,rgba(0,0,0,0.000) 235deg,rgba(0,0,0,0.000) 240deg,rgba(0,0,0,0.000) 245deg,rgba(0,0,0,0.000) 250deg,rgba(0,0,0,0.046) 255deg,rgba(0,0,0,0.126) 260deg,rgba(0,0,0,0.243) 265deg,rgba(0,0,0,0.395) 270deg,rgba(0,0,0,0.547) 275deg,rgba(0,0,0,0.664) 280deg,rgba(0,0,0,0.744) 285deg,rgba(0,0,0,0.798) 290deg,rgba(0,0,0,0.837) 295deg,rgba(0,0,0,0.866) 300deg,rgba(0,0,0,0.888) 305deg,rgba(0,0,0,0.905) 310deg,rgba(0,0,0,0.920) 315deg,rgba(0,0,0,0.933) 320deg,rgba(0,0,0,0.944) 325deg,rgba(0,0,0,0.953) 330deg,rgba(0,0,0,0.962) 335deg,rgba(0,0,0,0.971) 340deg,rgba(0,0,0,0.978) 345deg,rgba(0,0,0,0.986) 350deg,rgba(0,0,0,0.993) 355deg,rgba(0,0,0,1.000) 360deg);width:360px;transform-origin:0 0;transform:scaleX(var(--pvx,1))"></i></div><div class="l"><b>Degree</b><br>angular: negro en las esquinas superiores → transparente en el centro</div></div>
       </div>
       <h3>FilterSet · 64px</h3>
       <p>Solo Transparent. Sube con el contenido y se ancla bajo la StatusBar (y 42).</p>
@@ -932,7 +932,7 @@ FilterSet.y = max(42, TopBar.y + 64)
 overlap    = FilterSet.y − 106 + y                    // contenido bajo el header
 blur       = curve(clamp(overlap / D2))               // entra al juntarse, sale en el tramo final
 
-StatusBar.degree.opacity = grad              // radial-gradient(1370% 371.4% at 48.2% 100.6%,rgba(0,0,0,0) 0%,rgba(0,0,0,.8) 100%)
+StatusBar.degree.opacity = grad              // conic (angular Figma, nodo 21212:214993), escalado al ancho
 
 // Un solo elemento blur, por debajo de StatusBar, TopBar y FilterSet
 Blur.y            = 0
@@ -1018,6 +1018,12 @@ TopBar.content.opacity = 1 − clamp((u − 16) / 48)   // detrás de la StatusB
 
   syncInputs(); fit(); onScroll(); render();
 })();
+
+  // StatusBar Degree: degradado angular dibujado a 360px y escalado al ancho real (como en Figma)
+  (() => { const sb = document.getElementById('statusbar');
+    const fit = () => { sb.style.setProperty('--sbx', sb.clientWidth / 360);
+      document.querySelectorAll('.sw .pv').forEach(pv => pv.style.setProperty('--pvx', pv.clientWidth / 360)); };
+    new ResizeObserver(fit).observe(sb); document.querySelectorAll('.sw .pv').forEach(pv => new ResizeObserver(fit).observe(pv)); fit(); })();
 </script>
 </body>
 </html>
