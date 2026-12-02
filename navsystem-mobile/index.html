@@ -299,7 +299,7 @@
   <!-- ===== Prototipo ===== -->
   <div class="stage">
     <div class="stage-top">
-    <span class="seg page-seg" id="pageSeg"><button data-p="home">Home</button><button data-p="section">Section</button><button data-p="detail">Detail</button><button data-p="search">Buscador</button><button data-p="level2">2º level</button></span>
+    <span class="seg page-seg" id="pageSeg"><button data-p="home">Home</button><button data-p="section">Section</button><button data-p="level2">2º level</button><button data-p="detail">Detail</button><button data-p="search">Buscador</button></span>
     <span class="seg page-seg os-seg" id="osSeg"><button data-os="android">Android</button><button data-os="ios">iOS</button></span>
     <a class="b" href="#index" style="text-decoration:none;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;color:var(--fg)">Índice móvil</a>
     </div>
@@ -1158,7 +1158,7 @@ TopBar.content.opacity = 1 − clamp((u − 16) / 48)   // detrás de la StatusB
 
   // Índice de enlaces: todos abren el prototipo a pantalla completa (…-full)
   (() => {
-    const pages = [['home', 'Home'], ['section', 'Section'], ['detail', 'Detail'], ['search', 'Buscador'], ['level2', '2º level']];
+    const pages = [['home', 'Home'], ['section', 'Section'], ['level2', '2º level'], ['detail', 'Detail'], ['search', 'Buscador']];
     const block = (os, label) => `<h2>${label}</h2><div class="idx-grid">` + pages.map(([p, n]) =>
       `<div class="idx-card"><b>${n}</b><a href="#${p}-layout-${os}-full">Layout</a><a class="real" href="#${p}-real-${os}-full">Real</a></div>`).join('') + '</div>';
     $('indexV').innerHTML = '<h1>NavSystem Mobile · Índice</h1><p class="sub">Toca una opción para abrirla a pantalla completa. El giro sigue al dispositivo. Para volver aquí, usa «atrás» del navegador o abre el enlace con #index.</p>' +
