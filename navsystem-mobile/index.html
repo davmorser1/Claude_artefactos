@@ -88,6 +88,17 @@
   .tabs-q{top:42px;height:40px;z-index:10;will-change:transform}
   .tq-content{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;gap:24px;border-bottom:1px solid rgba(255,255,255,.12)}
   .search-in{top:82px;height:80px;z-index:20;will-change:transform}
+  .topbar-c{top:42px;height:64px;z-index:10;will-change:transform}
+  .tbc-content{position:absolute;inset:0;display:flex;align-items:center;padding:8px 4px}
+  .tbc-content .ib{width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex:none}
+  .tbc-title{flex:1;min-width:0;padding-left:4px;font:600 20px/28px "Work Sans",system-ui,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .phone.ios .topbar-c{height:44px}
+  .phone.ios .tbc-content{padding:0 16px 0 8px}
+  .phone.ios .tbc-content .ib{width:auto;height:44px}
+  .phone.ios .tbc-title{position:absolute;left:64px;right:64px;text-align:center;padding:0;font:600 17px/22px -apple-system,"SF Pro Text",system-ui,sans-serif}
+  .phone.ios .tbc-content #tbcTrail{margin-left:auto}
+  .phone.ios.land .topbar-c{top:0}
+
   .sq-field{position:absolute;left:16px;right:16px;top:16px;height:48px;border:1px solid #8e8e8e;border-radius:24px;background:rgba(33,33,33,.65);display:flex;align-items:center;gap:12px;padding-left:12px;color:#b6b6ba;font-size:16px;line-height:24px;white-space:nowrap;overflow:hidden}
   .lc-q{position:relative;padding:0}
   .lc-q .ph{position:absolute}
@@ -288,7 +299,7 @@
   <!-- ===== Prototipo ===== -->
   <div class="stage">
     <div class="stage-top">
-    <span class="seg page-seg" id="pageSeg"><button data-p="home">Home</button><button data-p="section">Section</button><button data-p="detail">Detail</button><button data-p="search">Buscador</button></span>
+    <span class="seg page-seg" id="pageSeg"><button data-p="home">Home</button><button data-p="section">Section</button><button data-p="detail">Detail</button><button data-p="search">Buscador</button><button data-p="level2">2º level</button></span>
     <span class="seg page-seg os-seg" id="osSeg"><button data-os="android">Android</button><button data-os="ios">iOS</button></span>
     <a class="b" href="#index" style="text-decoration:none;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;color:var(--fg)">Índice móvil</a>
     </div>
@@ -315,6 +326,10 @@
         <!-- Buscador: SearchTabs (sale y vuelve como la TopBar) y SearchInput (siempre fijo, como el FilterSet) -->
         <div class="layer tabs-q" id="tabsQ">
           <div class="tq-content" id="tqContent"><button class="tab on">Modo clásico</button><button class="tab">Modo IA</button></div>
+        </div>
+        <!-- 2º level: TopAppBar con título (Figma TopAppBarAndroid 21343:218438) + SearchInput fijo -->
+        <div class="layer topbar-c" id="topbarC">
+          <div class="tbc-content" id="tbContentC"><div class="ib" id="tbcLead"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M17.4043 20.0029L9.41992 11.9844L17.4043 4L15.9902 2.58594L6.59375 11.9814L15.9873 21.4141L17.4043 20.0029Z" fill="white"/></svg></div><div class="tbc-title">Cine de acción</div><div class="ib" id="tbcTrail"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M13.9901 4.69916C13.9901 3.59948 13.0986 2.70801 11.999 2.70801C10.8993 2.70801 10.0078 3.59948 10.0078 4.69916C10.0078 5.79884 10.8993 6.69031 11.999 6.69031C13.0986 6.69031 13.9901 5.79884 13.9901 4.69916Z" fill="white"/><path d="M13.9901 19.3009C13.9901 18.2012 13.0986 17.3098 11.999 17.3098C10.8993 17.3098 10.0078 18.2012 10.0078 19.3009C10.0078 20.4006 10.8993 21.2921 11.999 21.2921C13.0986 21.2921 13.9901 20.4006 13.9901 19.3009Z" fill="white"/><path d="M13.9901 12C13.9901 10.9004 13.0986 10.0089 11.999 10.0089C10.8993 10.0089 10.0078 10.9004 10.0078 12C10.0078 13.0997 10.8993 13.9912 11.999 13.9912C13.0986 13.9912 13.9901 13.0997 13.9901 12Z" fill="white"/></svg></div></div>
         </div>
         <div class="layer search-in" id="searchIn">
           <div class="sq-field"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="6.5" stroke="white" stroke-width="2"/><path d="M15.5 15.5L20.5 20.5" stroke="white" stroke-width="2" stroke-linecap="round"/></svg><span>Buscar por título, actor, director...</span></div>
@@ -624,10 +639,10 @@
   // Horizontal: la barra TopBar+FilterSet se comporta como la TopBar en vertical (se esconde y vuelve con scroll ↑).
   // No hay parte anclada: FILTER_H = 0.
   let FILTER_H = 64;
-  function setGeometry(barOnly, search, ios, homeLand, land) {
+  function setGeometry(barOnly, search, ios, homeLand, land, lvl2) {
     STATUS_H = (ios && land) ? 0 : 42;
     // iOS: NavigationBar 44px
-    TOPBAR_H = search ? 40 : (ios && !homeLand) ? 44 : 64; FILTER_TOP = STATUS_H + TOPBAR_H; TB_OUT = STATUS_H + TOPBAR_H;
+    TOPBAR_H = lvl2 ? (ios ? 44 : 64) : search ? 40 : (ios && !homeLand) ? 44 : 64; FILTER_TOP = STATUS_H + TOPBAR_H; TB_OUT = STATUS_H + TOPBAR_H;
     FILTER_H = search ? 80 : barOnly ? 0 : 64;
   }
   const PIN_Y = FILTER_TOP - STATUS_H;             // 64: scrollY en el que el FilterSet se ancla bajo la StatusBar
@@ -774,7 +789,7 @@
     const fy = Math.max(STATUS_H, tbY + TOPBAR_H);     // FilterSet: bajo la TopBar, nunca por encima de la StatusBar
     const overlap = fy - FILTER_TOP + y;               // contenido que ha pasado por debajo del header
     const grad = ease(clamp(y / cfg.dStatus));         // Paso 1: Transparent → Degree
-    const land = cfg.orient === 'h', sec = cfg.page === 'section', det = cfg.page === 'detail', srch = cfg.page === 'search';
+    const land = cfg.orient === 'h', sec = cfg.page === 'section', det = cfg.page === 'detail', lvl2 = cfg.page === 'level2', srch = cfg.page === 'search' || lvl2;
     const barOnly = !srch && (land || sec || det);
     // Solo barra (Home horizontal y Section): con la barra fuera queda la StatusBar en Degree (sin blur);
     // el blur entra con la barra desde el borde superior.
@@ -799,7 +814,7 @@
 
     // TopBar: pasa por detrás de la StatusBar hasta el borde superior del dispositivo.
     // Logo e iconos se desvanecen mientras están detrás de la StatusBar (evita que el Blur los difumine en un destello).
-    const TB = srch ? $('tabsQ') : det ? $('topbarD') : sec ? $('topbarS') : land ? $('topbarL') : $('topbar'), TBC = srch ? $('tqContent') : det ? $('tbContentD') : sec ? $('tbContentS') : land ? $('tbContentL') : $('tbContent');
+    const TB = lvl2 ? $('topbarC') : srch ? $('tabsQ') : det ? $('topbarD') : sec ? $('topbarS') : land ? $('topbarL') : $('topbar'), TBC = lvl2 ? $('tbContentC') : srch ? $('tqContent') : det ? $('tbContentD') : sec ? $('tbContentS') : land ? $('tbContentL') : $('tbContent');
     TB.style.transform = `translateY(${tbY - STATUS_H}px)`;
     // Vertical: logo e iconos se desvanecen detrás de la StatusBar. Horizontal: la barra se ve entera durante
     // todo el recorrido, así entra visiblemente desde el borde superior del dispositivo.
@@ -949,7 +964,7 @@
     $('phone').classList.toggle('real', cfg.mode === 'real');
     document.querySelectorAll('#orientSeg button').forEach(b => b.classList.toggle('on', b.dataset.o === cfg.orient));
     $('phone').classList.toggle('land', cfg.orient === 'h');
-    const land = cfg.orient === 'h', sec = cfg.page === 'section', det = cfg.page === 'detail', srch = cfg.page === 'search';
+    const land = cfg.orient === 'h', sec = cfg.page === 'section', det = cfg.page === 'detail', lvl2 = cfg.page === 'level2', srch = cfg.page === 'search' || lvl2;
     const barOnly = !srch && (land || sec || det);
     const ios = cfg.os === 'ios';
     $('phone').classList.toggle('ios', ios);
@@ -957,7 +972,7 @@
     if (!srch) $('phone').classList.remove('kb-on');
     fitKb();
     document.querySelectorAll('#osSeg button').forEach(b => b.classList.toggle('on', b.dataset.os === cfg.os));
-    setGeometry(barOnly, srch, ios, !srch && !sec && !det && land, land);
+    setGeometry(barOnly, srch, ios, !srch && !sec && !det && land, land, lvl2);
     // iOS: NavigationBar con «Recorded» a la derecha; Detail con «< Label»
     if (!$('tbsTrail').dataset.and) $('tbsTrail').dataset.and = $('tbsTrail').innerHTML;
     $('tbsTrail').innerHTML = ios ? '<svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="white"/></svg>' : $('tbsTrail').dataset.and;
@@ -973,7 +988,13 @@
     const home = !sec && !det && !srch;
     $('topbar').style.display = $('filterset').style.display = (home && !land) ? '' : 'none';
     $('topbarL').style.display = (home && land) ? '' : 'none';
-    $('tabsQ').style.display = $('searchIn').style.display = srch ? '' : 'none';
+    $('tabsQ').style.display = (srch && !lvl2) ? '' : 'none';
+    $('searchIn').style.display = srch ? '' : 'none';
+    $('topbarC').style.display = lvl2 ? '' : 'none';
+    $('searchIn').style.top = lvl2 ? FILTER_TOP + 'px' : '';
+    if (!$('tbcLead').dataset.and) { $('tbcLead').dataset.and = $('tbcLead').innerHTML; $('tbcTrail').dataset.and = $('tbcTrail').innerHTML; }
+    $('tbcLead').innerHTML = ios ? '<span class="ios-back">' + $('tbdLead').querySelector('.ios-back svg').outerHTML + '</span>' : $('tbcLead').dataset.and;
+    $('tbcTrail').innerHTML = ios ? '<svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="white"/></svg>' : $('tbcTrail').dataset.and;
     $('topbarS').style.display = sec ? '' : 'none';
     $('topbarD').style.display = det ? '' : 'none';
     // Detail: volver + «más» en vertical; volver + «Enviar a TV» en horizontal (Figma)
@@ -986,7 +1007,7 @@
     $('tabsRow').innerHTML = labels.map((t, i) => `<button class="tab${i ? '' : ' on'}">${t}</button>`).join('');
     $('tabsRow').style.padding = land ? '0 32px' : '0 16px';
     const off = 42 - STATUS_H;
-    content.style.paddingTop = ((srch ? (showReal ? 162 : (land ? 172 : 170)) - off : det ? (showReal && !land ? 38 : 42) - off : barOnly ? FILTER_TOP : FILTER_TOP + 64)) + 'px';
+    content.style.paddingTop = ((srch ? (showReal ? 162 : (land ? 172 : 170)) - off + (lvl2 ? TOPBAR_H - 40 : 0) : det ? (showReal && !land ? 38 : 42) - off : barOnly ? FILTER_TOP : FILTER_TOP + 64)) + 'px';
     const rc = document.querySelector('.real-c'); rc.style.setProperty('--k', (content.clientWidth || (land ? 800 : 360)) / (land ? 800 : 360));
     $('pseudo').textContent = pseudo();
   }
@@ -1129,7 +1150,7 @@ TopBar.content.opacity = 1 − clamp((u − 16) / 48)   // detrás de la StatusB
     const wasForced = forcedFs; forcedFs = full === 'full';
     let changed = forcedFs !== wasForced;
     if (['android', 'ios'].includes(os) && os !== cfg.os) { cfg.os = os; changed = true; }
-    if (['home', 'section', 'detail', 'search'].includes(pg) && pg !== cfg.page) { cfg.page = pg; changed = true; }
+    if (['home', 'section', 'detail', 'search', 'level2'].includes(pg) && pg !== cfg.page) { cfg.page = pg; changed = true; }
     if (['layout', 'real'].includes(md) && md !== cfg.mode) { cfg.mode = md; changed = true; }
     if (changed) { syncInputs(); scroller.scrollTop = 0; lastY = 0; uT = 0; u = 0; fit(); syncInputs(); render(); }
   }
@@ -1137,7 +1158,7 @@ TopBar.content.opacity = 1 − clamp((u − 16) / 48)   // detrás de la StatusB
 
   // Índice de enlaces: todos abren el prototipo a pantalla completa (…-full)
   (() => {
-    const pages = [['home', 'Home'], ['section', 'Section'], ['detail', 'Detail'], ['search', 'Buscador']];
+    const pages = [['home', 'Home'], ['section', 'Section'], ['detail', 'Detail'], ['search', 'Buscador'], ['level2', '2º level']];
     const block = (os, label) => `<h2>${label}</h2><div class="idx-grid">` + pages.map(([p, n]) =>
       `<div class="idx-card"><b>${n}</b><a href="#${p}-layout-${os}-full">Layout</a><a class="real" href="#${p}-real-${os}-full">Real</a></div>`).join('') + '</div>';
     $('indexV').innerHTML = '<h1>NavSystem Mobile · Índice</h1><p class="sub">Toca una opción para abrirla a pantalla completa. El giro sigue al dispositivo. Para volver aquí, usa «atrás» del navegador o abre el enlace con #index.</p>' +
