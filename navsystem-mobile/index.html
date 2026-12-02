@@ -185,6 +185,27 @@
 
   /* guides */
   .guides .guide{display:block}
+  /* Teclado iOS (402×332) */
+  .kb{position:absolute;left:0;bottom:0;width:100%;height:332px;z-index:42;display:none;transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);
+      background:rgba(232,234,238,.86);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);
+      border-radius:43.2px 43.2px 33px 33px;box-shadow:inset 0 1px 0 rgba(255,255,255,.6);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;color:#000;pointer-events:auto;overflow:hidden}
+  .phone.ios.srch:not(.land) .kb{display:block}
+  .phone.kb-on .kb{transform:none}
+  .kb-sug{position:absolute;left:0;right:0;top:10px;height:25px;display:flex;align-items:center;color:#1a1a1a;font-size:18px}
+  .kb-sug span{flex:1;text-align:center}
+  .kb-sug i{width:1px;height:25px;background:rgba(0,0,0,.1)}
+  .kb-keys{position:absolute;left:0;right:0;top:49px;height:205px}
+  .kb .k{position:absolute;height:43px;border-radius:13.6px;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;font-weight:400;font-size:23px;line-height:1}
+  .kb .k.fn{background:rgba(255,255,255,.75)}
+  .kb .k.t{font-size:18px}
+  .kb .k:active{background:#d9dce1}
+  .kb-bot{position:absolute;left:0;right:0;top:254px;height:78px}
+  .kb-emoji{position:absolute;left:32px;top:24px}
+  .kb-mic{position:absolute;left:349px;top:23px}
+  .phone .kb-mic{left:auto;right:32px}
+  .phone.kb-on .hud{bottom:340px}
+  .sq-field{pointer-events:auto;cursor:text}
+  .phone.kb-on .sq-field{border-color:#fff}
   .hud{position:absolute;left:50%;transform:translateX(-50%);bottom:34px;z-index:45;pointer-events:none;font:500 11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#fff;background:rgba(20,20,20,.78);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:5px 9px;white-space:nowrap}
   .phone.land .hud{bottom:12px}
   .guide{display:none;position:absolute;left:0;right:0;height:0;border-top:1px dashed var(--accent);z-index:40;pointer-events:none}
@@ -279,6 +300,13 @@
           <div class="sq-field"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="6.5" stroke="white" stroke-width="2"/><path d="M15.5 15.5L20.5 20.5" stroke="white" stroke-width="2" stroke-linecap="round"/></svg><span>Buscar por título, actor, director...</span></div>
         </div>
 
+
+        <!-- Teclado iOS (Figma · Keyboard 21327:215623): aparece al pulsar el SearchInput y se oculta al pulsar fuera -->
+        <div class="kb" id="kb" aria-hidden="true">
+          <div class="kb-sug"><span>“Design”</span><i></i><span>Designs</span><i></i><span>Designed</span></div>
+          <div class="kb-keys"><b class="k" style="left:6.7px;top:0px;width:33.5px">Q</b><b class="k" style="left:46.1px;top:0px;width:33.5px">W</b><b class="k" style="left:85.6px;top:0px;width:33.5px">E</b><b class="k" style="left:125.1px;top:0px;width:33.5px">R</b><b class="k" style="left:164.5px;top:0px;width:33.5px">T</b><b class="k" style="left:204px;top:0px;width:33.5px">Y</b><b class="k" style="left:243.5px;top:0px;width:33.5px">U</b><b class="k" style="left:282.9px;top:0px;width:33.5px">I</b><b class="k" style="left:322.4px;top:0px;width:33.5px">O</b><b class="k" style="left:361.9px;top:0px;width:33.5px">P</b><b class="k" style="left:26.7px;top:54px;width:33.4px">A</b><b class="k" style="left:66.1px;top:54px;width:33.4px">S</b><b class="k" style="left:105.5px;top:54px;width:33.4px">D</b><b class="k" style="left:144.9px;top:54px;width:33.4px">F</b><b class="k" style="left:184.3px;top:54px;width:33.4px">G</b><b class="k" style="left:223.7px;top:54px;width:33.4px">H</b><b class="k" style="left:263.1px;top:54px;width:33.4px">J</b><b class="k" style="left:302.5px;top:54px;width:33.4px">K</b><b class="k" style="left:341.9px;top:54px;width:33.4px">L</b><b class="k" style="left:65px;top:108px;width:33.7px">Z</b><b class="k" style="left:104.7px;top:108px;width:33.7px">X</b><b class="k" style="left:144.4px;top:108px;width:33.7px">C</b><b class="k" style="left:184.1px;top:108px;width:33.7px">V</b><b class="k" style="left:223.9px;top:108px;width:33.7px">B</b><b class="k" style="left:263.6px;top:108px;width:33.7px">N</b><b class="k" style="left:303.3px;top:108px;width:33.7px">M</b><b class="k fn" style="left:6.7px;top:108px;width:45px"><svg width="22" height="20" viewBox="0 0 22 20" fill="none"><path d="M11 1.5 1.8 11.2h5.1V18.5h8.2v-7.3h5.1L11 1.5Z" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/></svg></b><b class="k fn" style="left:350.3px;top:108px;width:45px"><svg width="26" height="19" viewBox="0 0 26 19" fill="none"><path d="M8.2 1.2h14.4a2.2 2.2 0 0 1 2.2 2.2v12.2a2.2 2.2 0 0 1-2.2 2.2H8.2L1.4 9.5l6.8-8.3Z" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/><path d="m11.8 5.8 7.4 7.4m0-7.4-7.4 7.4" stroke="#000" stroke-width="1.6" stroke-linecap="round"/></svg></b><b class="k fn t" style="left:6.7px;top:162px;width:92.7px">123</b><b class="k" style="left:105.3px;top:162px;width:191px"></b><b class="k fn" style="left:302.3px;top:162px;width:93px"><svg width="22" height="16" viewBox="0 0 22 16" fill="none"><path d="M20 1.5v6.2a2.3 2.3 0 0 1-2.3 2.3H3M7.5 5 2.5 10l5 5" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></b></div>
+          <div class="kb-bot"><span class="kb-emoji"><svg width="27" height="27" viewBox="0 0 27 27" fill="none"><circle cx="13.5" cy="13.5" r="12.3" stroke="#3c3c43" stroke-width="1.7"/><circle cx="9.3" cy="11" r="1.6" fill="#3c3c43"/><circle cx="17.7" cy="11" r="1.6" fill="#3c3c43"/><path d="M7.8 15.6c1.2 2.7 3.3 4.1 5.7 4.1s4.5-1.4 5.7-4.1" stroke="#3c3c43" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="kb-mic"><svg width="18" height="28" viewBox="0 0 18 28" fill="none"><rect x="5" y="1.5" width="8" height="15.5" rx="4" stroke="#3c3c43" stroke-width="1.7"/><path d="M1.5 12.5a7.5 7.5 0 0 0 15 0M9 20v5.5M5 25.8h8" stroke="#3c3c43" stroke-width="1.7" stroke-linecap="round"/></svg></span></div>
+        </div>
         <!-- Detail: TopAppBar (volver + más) y TabsRow fija -->
         <div class="layer topbar-d" id="topbarD">
           <div class="tbd-content" id="tbContentD"><div class="ib" id="tbdLead"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M17.4043 20.0029L9.41992 11.9844L17.4043 4L15.9902 2.58594L6.59375 11.9814L15.9873 21.4141L17.4043 20.0029Z" fill="white"/></svg></div><div class="ib" id="tbdTrail"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M13.9901 4.69916C13.9901 3.59948 13.0986 2.70801 11.999 2.70801C10.8993 2.70801 10.0078 3.59948 10.0078 4.69916C10.0078 5.79884 10.8993 6.69031 11.999 6.69031C13.0986 6.69031 13.9901 5.79884 13.9901 4.69916Z" fill="white"/><path d="M13.9901 19.3009C13.9901 18.2012 13.0986 17.3098 11.999 17.3098C10.8993 17.3098 10.0078 18.2012 10.0078 19.3009C10.0078 20.4006 10.8993 21.2921 11.999 21.2921C13.0986 21.2921 13.9901 20.4006 13.9901 19.3009Z" fill="white"/><path d="M13.9901 12C13.9901 10.9004 13.0986 10.0089 11.999 10.0089C10.8993 10.0089 10.0078 10.9004 10.0078 12C10.0078 13.0997 10.8993 13.9912 11.999 13.9912C13.0986 13.9912 13.9901 13.0997 13.9901 12Z" fill="white"/></svg></div></div>
@@ -876,6 +904,8 @@
     const barOnly = !srch && (land || sec || det);
     const ios = cfg.os === 'ios';
     $('phone').classList.toggle('ios', ios);
+    $('phone').classList.toggle('srch', srch);
+    if (!(ios && srch && !land)) $('phone').classList.remove('kb-on');
     document.querySelectorAll('#osSeg button').forEach(b => b.classList.toggle('on', b.dataset.os === cfg.os));
     setGeometry(barOnly, srch, ios, !srch && !sec && !det && land, land);
     // iOS: NavigationBar con «Recorded» a la derecha; Detail con «< Label»
@@ -1074,6 +1104,13 @@ TopBar.content.opacity = 1 − clamp((u − 16) / 48)   // detrás de la StatusB
   })();
   window.addEventListener('hashchange', fromHash);
   fromHash();
+
+  // Teclado: se abre al pulsar el SearchInput y se cierra al pulsar fuera (pulsar el propio teclado no lo cierra)
+  document.querySelector('#searchIn .sq-field').addEventListener('click', () => $('phone').classList.add('kb-on'));
+  $('phone').addEventListener('click', e => {
+    if (e.target.closest('#searchIn .sq-field') || e.target.closest('#kb')) return;
+    $('phone').classList.remove('kb-on');
+  });
 
   syncInputs(); fit(); onScroll(); render();
 })();
