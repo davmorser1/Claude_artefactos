@@ -349,24 +349,6 @@
   <!-- ===== Panel lateral ===== -->
   <aside class="panel">
     <div class="card">
-      <h2>Componente Blur</h2>
-      <div class="ctrl">
-        <label for="blurColor">Color</label>
-        <span class="num"><input type="color" id="blurColor" style="width:34px;height:26px;padding:0;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer"><input type="text" id="blurColorT" maxlength="7" spellcheck="false" style="width:78px;text-transform:uppercase"></span>
-      </div>
-      <div class="ctrl">
-        <label for="blurOp">Opacidad</label>
-        <span class="num"><input type="number" id="blurOpN" min="0" max="100"><em>%</em></span>
-        <input type="range" id="blurOp" min="0" max="100">
-      </div>
-      <div class="ctrl">
-        <label for="blurAmt">Desenfoque de fondo</label>
-        <span class="num"><input type="number" id="blurAmtN" min="0" max="80"><em>Figma</em></span>
-        <input type="range" id="blurAmt" min="0" max="80">
-        <small>Valor de Background blur de Figma (en CSS equivale a la mitad: 20 → blur(10px)). Se aplica al único componente Blur de todas las páginas.</small>
-      </div>
-    </div>
-    <div class="card">
       <h1>Header + FilterSet · Mobile</h1>
       <p class="sub">Comportamiento de StatusBar, TopBar y FilterSet ligado al scroll vertical. Paso 1: la StatusBar pasa de Transparent a Degree (D1). Paso 2: al juntarse StatusBar y FilterSet aparece por debajo un único Blur que se adapta a la altura del header (D2). Todo sigue al scroll 1:1.</p>
     </div>
@@ -431,6 +413,24 @@
       <small style="color:var(--muted);font-size:12px">Si el botón no puede copiar, el texto queda seleccionado: cópialo con Ctrl/Cmd+C. Para cargar otra configuración, pégala aquí y pulsa «Aplicar la pegada».</small>
     </div>
 
+    <div class="card">
+      <h2>Componente Blur</h2>
+      <div class="ctrl">
+        <label for="blurColor">Color</label>
+        <span class="num"><input type="color" id="blurColor" style="width:34px;height:26px;padding:0;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer"><input type="text" id="blurColorT" maxlength="7" spellcheck="false" style="width:78px;text-transform:uppercase"></span>
+      </div>
+      <div class="ctrl">
+        <label for="blurOp">Opacidad</label>
+        <span class="num"><input type="number" id="blurOpN" min="0" max="100"><em>%</em></span>
+        <input type="range" id="blurOp" min="0" max="100">
+      </div>
+      <div class="ctrl">
+        <label for="blurAmt">Desenfoque de fondo</label>
+        <span class="num"><input type="number" id="blurAmtN" min="0" max="80"><em>Figma</em></span>
+        <input type="range" id="blurAmt" min="0" max="80">
+        <small>Valor de Background blur de Figma (en CSS equivale a la mitad: 20 → blur(10px)). Se aplica al único componente Blur de todas las páginas.</small>
+      </div>
+    </div>
     <div class="card">
       <h2>Estado en vivo</h2>
       <dl class="live">
