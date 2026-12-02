@@ -1116,10 +1116,12 @@ TopBar.content.opacity = 1 − clamp((u − 16) / 48)   // detrás de la StatusB
 
   // Teclado: se abre al pulsar el SearchInput y se cierra al pulsar fuera (pulsar el propio teclado no lo cierra)
   document.querySelector('#searchIn .sq-field').addEventListener('click', () => $('phone').classList.add('kb-on'));
-  $('phone').addEventListener('click', e => {
+  // Cerrar al pulsar en cualquier otro sitio (dentro o fuera del dispositivo), también al empezar a arrastrar
+  document.addEventListener('pointerdown', e => {
+    if (!$('phone').classList.contains('kb-on')) return;
     if (e.target.closest('#searchIn .sq-field') || e.target.closest('#kb')) return;
     $('phone').classList.remove('kb-on');
-  });
+  }, true);
 
   syncInputs(); fit(); onScroll(); render();
 })();
