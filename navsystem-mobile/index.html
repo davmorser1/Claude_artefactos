@@ -474,6 +474,7 @@
         <small>Con scroll hacia arriba, la entrada completa de la TopBar nunca dura menos que este tiempo, aunque el scroll sea muy rápido. Con scroll lento manda D3. Independiente de la distancia. 0 = desactivado (solo D3).</small>
       </div>
       <label class="check" style="margin:0 0 14px"><input type="checkbox" id="tbOnlyTop"> La TopBar solo vuelve al llegar arriba</label>
+      <label class="check" style="margin:-6px 0 14px"><input type="checkbox" id="qJoin"> Unir tabs e input en buscador</label>
       <div class="ctrl">
         <label for="ease">Curva</label>
         <select id="ease">
@@ -620,7 +621,7 @@
 
 <script>
 (() => {
-  const DEFAULTS = { dStatus: 64, dBlur: 130, dReveal: 100, tReveal: 690, ease: 'linear', mode: 'layout', orient: 'v', tbOnlyTop: true, page: 'home', os: 'ios', blurAndroid: { color: '#000000', op: 75, amt: 20 }, blurIos: { color: '#000000', op: 75, amt: 20 } };   // configuración de David (27/11)
+  const DEFAULTS = { dStatus: 64, dBlur: 130, dReveal: 100, tReveal: 690, ease: 'linear', mode: 'layout', orient: 'v', tbOnlyTop: true, qJoin: false, page: 'home', os: 'ios', blurAndroid: { color: '#000000', op: 75, amt: 20 }, blurIos: { color: '#000000', op: 75, amt: 20 } };   // configuración de David (27/11)
   const cfg = { ...DEFAULTS };
   try { const saved = JSON.parse(localStorage.getItem('navsys-cfg-v6') || '{}'); Object.assign(cfg, saved); cfg.dStatus = Math.min(64, cfg.dStatus); } catch (e) {}
   // Blur por sistema (migra la config única anterior a ambos)
@@ -639,11 +640,11 @@
   // Horizontal: la barra TopBar+FilterSet se comporta como la TopBar en vertical (se esconde y vuelve con scroll ↑).
   // No hay parte anclada: FILTER_H = 0.
   let FILTER_H = 64;
-  function setGeometry(barOnly, search, ios, homeLand, land, lvl2) {
+  function setGeometry(barOnly, search, ios, homeLand, land, lvl2, join) {
     STATUS_H = (ios && land) ? 0 : 42;
     // iOS: NavigationBar 44px
-    TOPBAR_H = lvl2 ? (ios ? 44 : 64) : search ? 40 : (ios && !homeLand) ? 44 : 64; FILTER_TOP = STATUS_H + TOPBAR_H; TB_OUT = STATUS_H + TOPBAR_H;
-    FILTER_H = search ? 80 : barOnly ? 0 : 64;
+    TOPBAR_H = lvl2 ? (ios ? 44 : 64) : search ? (join ? 120 : 40) : (ios && !homeLand) ? 44 : 64; FILTER_TOP = STATUS_H + TOPBAR_H; TB_OUT = STATUS_H + TOPBAR_H;
+    FILTER_H = search ? (join ? 0 : 80) : barOnly ? 0 : 64;
   }
   const PIN_Y = FILTER_TOP - STATUS_H;             // 64: scrollY en el que el FilterSet se ancla bajo la StatusBar
 
@@ -790,7 +791,8 @@
     const overlap = fy - FILTER_TOP + y;               // contenido que ha pasado por debajo del header
     const grad = ease(clamp(y / cfg.dStatus));         // Paso 1: Transparent → Degree
     const land = cfg.orient === 'h', sec = cfg.page === 'section', det = cfg.page === 'detail', lvl2 = cfg.page === 'level2', srch = cfg.page === 'search';
-    const barOnly = !srch && (land || sec || det || lvl2);
+    const join = srch && !!cfg.qJoin;                  // Buscador: SearchTabs + SearchInput como un solo bloque
+    const barOnly = join || (!srch && (land || sec || det || lvl2));
     // Solo barra (Home horizontal y Section): con la barra fuera queda la StatusBar en Degree (sin blur);
     // el blur entra con la barra desde el borde superior.
     const barIn = barOnly ? clamp((TB_OUT - u) / TOPBAR_H) : 1;
@@ -827,6 +829,8 @@
 
     }
     if (!barOnly) (srch ? $('searchIn') : $('filterset')).style.transform = `translateY(${fy - FILTER_TOP}px)`;
+    if (join) { $('searchIn').style.transform = TB.style.transform; $('searchIn').style.visibility = TB.style.visibility; }
+    else $('searchIn').style.visibility = '';
 
     // StatusBar: Transparent → Degree
     $('sbBg').style.opacity = grad;
@@ -959,20 +963,23 @@
     applyBlurStyle();
     if (document.activeElement !== $('cfgText')) $('cfgText').value = JSON.stringify(cfg, null, 2);
     $('tbOnlyTop').checked = !!cfg.tbOnlyTop;
+    $('qJoin').checked = !!cfg.qJoin;
+    if ($('idxJoin')) $('idxJoin').checked = !!cfg.qJoin;
     if ($('idxOnlyTop')) $('idxOnlyTop').checked = !!cfg.tbOnlyTop;
     document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === cfg.mode));
     $('phone').classList.toggle('real', cfg.mode === 'real');
     document.querySelectorAll('#orientSeg button').forEach(b => b.classList.toggle('on', b.dataset.o === cfg.orient));
     $('phone').classList.toggle('land', cfg.orient === 'h');
     const land = cfg.orient === 'h', sec = cfg.page === 'section', det = cfg.page === 'detail', lvl2 = cfg.page === 'level2', srch = cfg.page === 'search';
-    const barOnly = !srch && (land || sec || det || lvl2);
+    const join = srch && !!cfg.qJoin;                  // Buscador: SearchTabs + SearchInput como un solo bloque
+    const barOnly = join || (!srch && (land || sec || det || lvl2));
     const ios = cfg.os === 'ios';
     $('phone').classList.toggle('ios', ios);
     $('phone').classList.toggle('srch', srch);
     if (!srch) $('phone').classList.remove('kb-on');
     fitKb();
     document.querySelectorAll('#osSeg button').forEach(b => b.classList.toggle('on', b.dataset.os === cfg.os));
-    setGeometry(barOnly, srch, ios, !srch && !sec && !det && !lvl2 && land, land, lvl2);
+    setGeometry(barOnly, srch, ios, !srch && !sec && !det && !lvl2 && land, land, lvl2, join);
     // iOS: NavigationBar con «Recorded» a la derecha; Detail con «< Label»
     if (!$('tbsTrail').dataset.and) $('tbsTrail').dataset.and = $('tbsTrail').innerHTML;
     $('tbsTrail').innerHTML = ios ? '<svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="white"/></svg>' : $('tbsTrail').dataset.and;
@@ -1045,6 +1052,7 @@
   }));
   document.querySelectorAll('#modeSeg button').forEach(b => b.addEventListener('click', () => { cfg.mode = b.dataset.m; syncInputs(); save(); toHash(); }));
   $('tbOnlyTop').addEventListener('change', e => { cfg.tbOnlyTop = e.target.checked; syncInputs(); save(); });
+  $('qJoin').addEventListener('change', e => { cfg.qJoin = e.target.checked; syncInputs(); save(); onScroll(); });
   $('ease').addEventListener('change', e => { cfg.ease = e.target.value; syncInputs(); save(); render(); });
   $('reset').addEventListener('click', () => { Object.assign(cfg, DEFAULTS); syncInputs(); save(); onScroll(); });
   $('jTop').addEventListener('click', () => { scroller.scrollTop = 0; });
@@ -1074,6 +1082,7 @@ D2_blur   = ${cfg.dBlur}px   // blur compartido: entra al juntarse, sale en el t
 D3_reveal = ${cfg.dReveal}px  // scroll ↑ para que la TopBar entre entera (106 = 1:1)
 T_reveal  = ${cfg.tReveal}ms  // tiempo mínimo de entrada completa de la TopBar con scroll ↑
 soloArriba = ${cfg.tbOnlyTop}   // true: con scroll ↑ a mitad de página la TopBar no entra
+unirBuscador = ${!!cfg.qJoin}   // true: en Buscador, SearchTabs + SearchInput salen y vuelven juntos
 curve     = ${cfg.ease === 'linear' ? 'linear' : cfg.ease === 'decel' ? 'cubic-bezier(0,0,0,1)' : 'cubic-bezier(0.2,0,0,1)'}
 
 // En cada evento de scroll (y = scrollY)
@@ -1161,9 +1170,12 @@ TopBar.content.opacity = 1 − clamp((u − 16) / 48)   // detrás de la StatusB
       `<div class="idx-card"><b>${n}</b><a href="#${p}-layout-${os}-full">Layout</a><a class="real" href="#${p}-real-${os}-full">Real</a></div>`).join('') + '</div>';
     $('indexV').innerHTML = '<h1>NavSystem Mobile · Índice</h1><p class="sub">Toca una opción para abrirla a pantalla completa. El giro sigue al dispositivo. Para volver aquí, usa «atrás» del navegador o abre el enlace con #index.</p>' +
       '<label class="check idx-opt"><input type="checkbox" id="idxOnlyTop"> La TopBar solo vuelve al llegar arriba</label>' +
+      '<label class="check idx-opt"><input type="checkbox" id="idxJoin"> Unir tabs e input en buscador</label>' +
       block('android', 'Android') + block('ios', 'iOS');
     $('idxOnlyTop').checked = !!cfg.tbOnlyTop;
     $('idxOnlyTop').addEventListener('change', e => { cfg.tbOnlyTop = e.target.checked; syncInputs(); save(); });
+    $('idxJoin').checked = !!cfg.qJoin;
+    $('idxJoin').addEventListener('change', e => { cfg.qJoin = e.target.checked; syncInputs(); save(); });
     // Pantalla completa del navegador al abrir una opción (donde el navegador lo permita)
     $('indexV').addEventListener('click', e => {
       if (!e.target.closest('a')) return;
