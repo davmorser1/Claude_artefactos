@@ -643,8 +643,8 @@
   function setGeometry(barOnly, search, ios, homeLand, land, lvl2, join) {
     STATUS_H = (ios && land) ? 0 : 42;
     // iOS: NavigationBar 44px
-    TOPBAR_H = lvl2 ? (ios ? 44 : 64) : search ? (join ? 120 : 40) : (ios && !homeLand) ? 44 : 64; FILTER_TOP = STATUS_H + TOPBAR_H; TB_OUT = STATUS_H + TOPBAR_H;
-    FILTER_H = search ? (join ? 0 : 80) : barOnly ? 0 : 64;
+    TOPBAR_H = lvl2 ? (ios ? 44 : 64) : search ? 40 : (ios && !homeLand) ? 44 : 64; FILTER_TOP = STATUS_H + TOPBAR_H; TB_OUT = STATUS_H + TOPBAR_H;
+    FILTER_H = search ? 80 : barOnly ? 0 : 64;
   }
   const PIN_Y = FILTER_TOP - STATUS_H;             // 64: scrollY en el que el FilterSet se ancla bajo la StatusBar
 
@@ -774,6 +774,7 @@
     }
     u = Math.min(u, y);                                // nunca más escondida que el propio scroll
     if (y <= 0) { u = 0; capped = false; }
+    if (cfg.page === 'search' && cfg.qJoin) { u = uT = 0; capped = false; }   // unidos y sticky: la barra no se esconde
     render();
   }
   function tick(now) {
@@ -791,8 +792,8 @@
     const overlap = fy - FILTER_TOP + y;               // contenido que ha pasado por debajo del header
     const grad = ease(clamp(y / cfg.dStatus));         // Paso 1: Transparent → Degree
     const land = cfg.orient === 'h', sec = cfg.page === 'section', det = cfg.page === 'detail', lvl2 = cfg.page === 'level2', srch = cfg.page === 'search';
-    const join = srch && !!cfg.qJoin;                  // Buscador: SearchTabs + SearchInput como un solo bloque
-    const barOnly = join || (!srch && (land || sec || det || lvl2));
+    const join = srch && !!cfg.qJoin;                  // Buscador: SearchTabs + SearchInput unidos y sticky (siempre fijos)
+    const barOnly = !srch && (land || sec || det || lvl2);
     // Solo barra (Home horizontal y Section): con la barra fuera queda la StatusBar en Degree (sin blur);
     // el blur entra con la barra desde el borde superior.
     const barIn = barOnly ? clamp((TB_OUT - u) / TOPBAR_H) : 1;
@@ -829,8 +830,6 @@
 
     }
     if (!barOnly) (srch ? $('searchIn') : $('filterset')).style.transform = `translateY(${fy - FILTER_TOP}px)`;
-    if (join) { $('searchIn').style.transform = TB.style.transform; $('searchIn').style.visibility = TB.style.visibility; }
-    else $('searchIn').style.visibility = '';
 
     // StatusBar: Transparent → Degree
     $('sbBg').style.opacity = grad;
@@ -971,8 +970,8 @@
     document.querySelectorAll('#orientSeg button').forEach(b => b.classList.toggle('on', b.dataset.o === cfg.orient));
     $('phone').classList.toggle('land', cfg.orient === 'h');
     const land = cfg.orient === 'h', sec = cfg.page === 'section', det = cfg.page === 'detail', lvl2 = cfg.page === 'level2', srch = cfg.page === 'search';
-    const join = srch && !!cfg.qJoin;                  // Buscador: SearchTabs + SearchInput como un solo bloque
-    const barOnly = join || (!srch && (land || sec || det || lvl2));
+    const join = srch && !!cfg.qJoin;                  // Buscador: SearchTabs + SearchInput unidos y sticky (siempre fijos)
+    const barOnly = !srch && (land || sec || det || lvl2);
     const ios = cfg.os === 'ios';
     $('phone').classList.toggle('ios', ios);
     $('phone').classList.toggle('srch', srch);
@@ -1082,7 +1081,7 @@ D2_blur   = ${cfg.dBlur}px   // blur compartido: entra al juntarse, sale en el t
 D3_reveal = ${cfg.dReveal}px  // scroll ↑ para que la TopBar entre entera (106 = 1:1)
 T_reveal  = ${cfg.tReveal}ms  // tiempo mínimo de entrada completa de la TopBar con scroll ↑
 soloArriba = ${cfg.tbOnlyTop}   // true: con scroll ↑ a mitad de página la TopBar no entra
-unirBuscador = ${!!cfg.qJoin}   // true: en Buscador, SearchTabs + SearchInput salen y vuelven juntos
+unirBuscador = ${!!cfg.qJoin}   // true: en Buscador, SearchTabs + SearchInput unidos y sticky bajo la StatusBar
 curve     = ${cfg.ease === 'linear' ? 'linear' : cfg.ease === 'decel' ? 'cubic-bezier(0,0,0,1)' : 'cubic-bezier(0.2,0,0,1)'}
 
 // En cada evento de scroll (y = scrollY)
