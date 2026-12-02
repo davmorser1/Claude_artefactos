@@ -185,25 +185,26 @@
 
   /* guides */
   .guides .guide{display:block}
-  /* Teclado iOS (402×332) */
-  .kb{position:absolute;left:0;bottom:0;width:100%;height:332px;z-index:42;display:none;transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);
+  /* Teclado (Figma · Keyboard 402×332). Vertical: escala al ancho (--ky = ancho/402). Horizontal: ancho completo y alto reducido */
+  .kb{--ky:1;position:absolute;left:0;bottom:0;width:100%;height:calc(332px*var(--ky));z-index:42;display:none;transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);
       background:rgba(232,234,238,.86);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);
-      border-radius:43.2px 43.2px 33px 33px;box-shadow:inset 0 1px 0 rgba(255,255,255,.6);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;color:#000;pointer-events:auto;overflow:hidden}
-  .phone.ios.srch:not(.land) .kb{display:block}
+      border-radius:calc(43.2px*var(--ky)) calc(43.2px*var(--ky)) calc(33px*var(--ky)) calc(33px*var(--ky));box-shadow:inset 0 1px 0 rgba(255,255,255,.6);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;color:#000;pointer-events:auto;overflow:hidden}
+  .phone.srch .kb{display:block}
   .phone.kb-on .kb{transform:none}
-  .kb-sug{position:absolute;left:0;right:0;top:10px;height:25px;display:flex;align-items:center;color:#1a1a1a;font-size:18px}
+  .kb-sug{position:absolute;left:0;right:0;top:calc(10px*var(--ky));height:calc(25px*var(--ky));display:flex;align-items:center;color:#1a1a1a;font-size:calc(18px*var(--ky))}
   .kb-sug span{flex:1;text-align:center}
-  .kb-sug i{width:1px;height:25px;background:rgba(0,0,0,.1)}
-  .kb-keys{position:absolute;left:0;right:0;top:49px;height:205px}
-  .kb .k{position:absolute;height:43px;border-radius:13.6px;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;font-weight:400;font-size:23px;line-height:1}
+  .kb-sug i{width:1px;height:100%;background:rgba(0,0,0,.1)}
+  .kb-keys{position:absolute;left:0;right:0;top:calc(49px*var(--ky));height:calc(205px*var(--ky))}
+  .kb .k{position:absolute;height:calc(43px*var(--ky));border-radius:calc(13.6px*var(--ky));background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;font-weight:400;font-size:calc(23px*var(--ky));line-height:1}
+  .kb .k svg{transform:scale(var(--ky))}
   .kb .k.fn{background:rgba(255,255,255,.75)}
-  .kb .k.t{font-size:18px}
+  .kb .k.t{font-size:calc(18px*var(--ky))}
   .kb .k:active{background:#d9dce1}
-  .kb-bot{position:absolute;left:0;right:0;top:254px;height:78px}
-  .kb-emoji{position:absolute;left:32px;top:24px}
-  .kb-mic{position:absolute;left:349px;top:23px}
-  .phone .kb-mic{left:auto;right:32px}
-  .phone.kb-on .hud{bottom:340px}
+  .kb-bot{position:absolute;left:0;right:0;top:calc(254px*var(--ky));height:calc(78px*var(--ky))}
+  .kb-bot svg{transform:scale(var(--ky));transform-origin:0 0}
+  .kb-emoji{position:absolute;left:8%;top:calc(24px*var(--ky))}
+  .kb-mic{position:absolute;right:8%;top:calc(23px*var(--ky))}
+  .phone.kb-on .hud{bottom:calc(var(--kbh,332px) + 8px)}
   .sq-field{pointer-events:auto;cursor:text}
   .phone.kb-on .sq-field{border-color:#fff}
   .hud{position:absolute;left:50%;transform:translateX(-50%);bottom:34px;z-index:45;pointer-events:none;font:500 11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#fff;background:rgba(20,20,20,.78);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:5px 9px;white-space:nowrap}
@@ -304,7 +305,7 @@
         <!-- Teclado iOS (Figma · Keyboard 21327:215623): aparece al pulsar el SearchInput y se oculta al pulsar fuera -->
         <div class="kb" id="kb" aria-hidden="true">
           <div class="kb-sug"><span>“Design”</span><i></i><span>Designs</span><i></i><span>Designed</span></div>
-          <div class="kb-keys"><b class="k" style="left:6.7px;top:0px;width:33.5px">Q</b><b class="k" style="left:46.1px;top:0px;width:33.5px">W</b><b class="k" style="left:85.6px;top:0px;width:33.5px">E</b><b class="k" style="left:125.1px;top:0px;width:33.5px">R</b><b class="k" style="left:164.5px;top:0px;width:33.5px">T</b><b class="k" style="left:204px;top:0px;width:33.5px">Y</b><b class="k" style="left:243.5px;top:0px;width:33.5px">U</b><b class="k" style="left:282.9px;top:0px;width:33.5px">I</b><b class="k" style="left:322.4px;top:0px;width:33.5px">O</b><b class="k" style="left:361.9px;top:0px;width:33.5px">P</b><b class="k" style="left:26.7px;top:54px;width:33.4px">A</b><b class="k" style="left:66.1px;top:54px;width:33.4px">S</b><b class="k" style="left:105.5px;top:54px;width:33.4px">D</b><b class="k" style="left:144.9px;top:54px;width:33.4px">F</b><b class="k" style="left:184.3px;top:54px;width:33.4px">G</b><b class="k" style="left:223.7px;top:54px;width:33.4px">H</b><b class="k" style="left:263.1px;top:54px;width:33.4px">J</b><b class="k" style="left:302.5px;top:54px;width:33.4px">K</b><b class="k" style="left:341.9px;top:54px;width:33.4px">L</b><b class="k" style="left:65px;top:108px;width:33.7px">Z</b><b class="k" style="left:104.7px;top:108px;width:33.7px">X</b><b class="k" style="left:144.4px;top:108px;width:33.7px">C</b><b class="k" style="left:184.1px;top:108px;width:33.7px">V</b><b class="k" style="left:223.9px;top:108px;width:33.7px">B</b><b class="k" style="left:263.6px;top:108px;width:33.7px">N</b><b class="k" style="left:303.3px;top:108px;width:33.7px">M</b><b class="k fn" style="left:6.7px;top:108px;width:45px"><svg width="22" height="20" viewBox="0 0 22 20" fill="none"><path d="M11 1.5 1.8 11.2h5.1V18.5h8.2v-7.3h5.1L11 1.5Z" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/></svg></b><b class="k fn" style="left:350.3px;top:108px;width:45px"><svg width="26" height="19" viewBox="0 0 26 19" fill="none"><path d="M8.2 1.2h14.4a2.2 2.2 0 0 1 2.2 2.2v12.2a2.2 2.2 0 0 1-2.2 2.2H8.2L1.4 9.5l6.8-8.3Z" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/><path d="m11.8 5.8 7.4 7.4m0-7.4-7.4 7.4" stroke="#000" stroke-width="1.6" stroke-linecap="round"/></svg></b><b class="k fn t" style="left:6.7px;top:162px;width:92.7px">123</b><b class="k" style="left:105.3px;top:162px;width:191px"></b><b class="k fn" style="left:302.3px;top:162px;width:93px"><svg width="22" height="16" viewBox="0 0 22 16" fill="none"><path d="M20 1.5v6.2a2.3 2.3 0 0 1-2.3 2.3H3M7.5 5 2.5 10l5 5" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></b></div>
+          <div class="kb-keys"><b class="k" style="left:1.667%;top:calc(0.0px*var(--ky));width:8.333%">Q</b><b class="k" style="left:11.468%;top:calc(0.0px*var(--ky));width:8.333%">W</b><b class="k" style="left:21.294%;top:calc(0.0px*var(--ky));width:8.333%">E</b><b class="k" style="left:31.119%;top:calc(0.0px*var(--ky));width:8.333%">R</b><b class="k" style="left:40.920%;top:calc(0.0px*var(--ky));width:8.333%">T</b><b class="k" style="left:50.746%;top:calc(0.0px*var(--ky));width:8.333%">Y</b><b class="k" style="left:60.572%;top:calc(0.0px*var(--ky));width:8.333%">U</b><b class="k" style="left:70.373%;top:calc(0.0px*var(--ky));width:8.333%">I</b><b class="k" style="left:80.199%;top:calc(0.0px*var(--ky));width:8.333%">O</b><b class="k" style="left:90.025%;top:calc(0.0px*var(--ky));width:8.333%">P</b><b class="k" style="left:6.642%;top:calc(54.0px*var(--ky));width:8.308%">A</b><b class="k" style="left:16.443%;top:calc(54.0px*var(--ky));width:8.308%">S</b><b class="k" style="left:26.244%;top:calc(54.0px*var(--ky));width:8.308%">D</b><b class="k" style="left:36.045%;top:calc(54.0px*var(--ky));width:8.308%">F</b><b class="k" style="left:45.846%;top:calc(54.0px*var(--ky));width:8.308%">G</b><b class="k" style="left:55.647%;top:calc(54.0px*var(--ky));width:8.308%">H</b><b class="k" style="left:65.448%;top:calc(54.0px*var(--ky));width:8.308%">J</b><b class="k" style="left:75.249%;top:calc(54.0px*var(--ky));width:8.308%">K</b><b class="k" style="left:85.050%;top:calc(54.0px*var(--ky));width:8.308%">L</b><b class="k" style="left:16.169%;top:calc(108.0px*var(--ky));width:8.383%">Z</b><b class="k" style="left:26.045%;top:calc(108.0px*var(--ky));width:8.383%">X</b><b class="k" style="left:35.920%;top:calc(108.0px*var(--ky));width:8.383%">C</b><b class="k" style="left:45.796%;top:calc(108.0px*var(--ky));width:8.383%">V</b><b class="k" style="left:55.697%;top:calc(108.0px*var(--ky));width:8.383%">B</b><b class="k" style="left:65.572%;top:calc(108.0px*var(--ky));width:8.383%">N</b><b class="k" style="left:75.448%;top:calc(108.0px*var(--ky));width:8.383%">M</b><b class="k fn" style="left:1.667%;top:calc(108.0px*var(--ky));width:11.194%"><svg width="22" height="20" viewBox="0 0 22 20" fill="none"><path d="M11 1.5 1.8 11.2h5.1V18.5h8.2v-7.3h5.1L11 1.5Z" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/></svg></b><b class="k fn" style="left:87.139%;top:calc(108.0px*var(--ky));width:11.194%"><svg width="26" height="19" viewBox="0 0 26 19" fill="none"><path d="M8.2 1.2h14.4a2.2 2.2 0 0 1 2.2 2.2v12.2a2.2 2.2 0 0 1-2.2 2.2H8.2L1.4 9.5l6.8-8.3Z" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/><path d="m11.8 5.8 7.4 7.4m0-7.4-7.4 7.4" stroke="#000" stroke-width="1.6" stroke-linecap="round"/></svg></b><b class="k fn t" style="left:1.667%;top:calc(162.0px*var(--ky));width:23.060%">123</b><b class="k" style="left:26.194%;top:calc(162.0px*var(--ky));width:47.512%"></b><b class="k fn" style="left:75.199%;top:calc(162.0px*var(--ky));width:23.134%"><svg width="22" height="16" viewBox="0 0 22 16" fill="none"><path d="M20 1.5v6.2a2.3 2.3 0 0 1-2.3 2.3H3M7.5 5 2.5 10l5 5" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></b></div>
           <div class="kb-bot"><span class="kb-emoji"><svg width="27" height="27" viewBox="0 0 27 27" fill="none"><circle cx="13.5" cy="13.5" r="12.3" stroke="#3c3c43" stroke-width="1.7"/><circle cx="9.3" cy="11" r="1.6" fill="#3c3c43"/><circle cx="17.7" cy="11" r="1.6" fill="#3c3c43"/><path d="M7.8 15.6c1.2 2.7 3.3 4.1 5.7 4.1s4.5-1.4 5.7-4.1" stroke="#3c3c43" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="kb-mic"><svg width="18" height="28" viewBox="0 0 18 28" fill="none"><rect x="5" y="1.5" width="8" height="15.5" rx="4" stroke="#3c3c43" stroke-width="1.7"/><path d="M1.5 12.5a7.5 7.5 0 0 0 15 0M9 20v5.5M5 25.8h8" stroke="#3c3c43" stroke-width="1.7" stroke-linecap="round"/></svg></span></div>
         </div>
         <!-- Detail: TopAppBar (volver + más) y TabsRow fija -->
@@ -889,6 +890,13 @@
     document.querySelectorAll('#blurOsSeg button').forEach(x => x.classList.toggle('on', x.dataset.os === cfg.os));
     const l = document.getElementById('blurDocL'); if (l) l.innerHTML = `<b>blur</b> · ${cfg.os === 'ios' ? 'iOS' : 'Android'}: ${hex.toUpperCase()} al ${bc.op}% + background blur ${bc.amt}`;
   }
+  function fitKb() {
+    const ph = $('phone'), kb = $('kb'); if (!kb) return;
+    const land = cfg.orient === 'h', W = ph.clientWidth || 360, H = ph.clientHeight || 760;
+    const ky = land ? Math.min(0.62, (H * 0.58) / 332) : W / 402;   // horizontal: ~58% del alto de pantalla
+    kb.style.setProperty('--ky', ky.toFixed(4)); ph.style.setProperty('--kbh', (332 * ky).toFixed(1) + 'px');
+  }
+  window.addEventListener('resize', () => fitKb());
   function syncInputs() {
     keys.forEach(k => { $(k).value = cfg[k]; $(k+'N').value = cfg[k]; });
     $('ease').value = cfg.ease;
@@ -905,7 +913,8 @@
     const ios = cfg.os === 'ios';
     $('phone').classList.toggle('ios', ios);
     $('phone').classList.toggle('srch', srch);
-    if (!(ios && srch && !land)) $('phone').classList.remove('kb-on');
+    if (!srch) $('phone').classList.remove('kb-on');
+    fitKb();
     document.querySelectorAll('#osSeg button').forEach(b => b.classList.toggle('on', b.dataset.os === cfg.os));
     setGeometry(barOnly, srch, ios, !srch && !sec && !det && land, land);
     // iOS: NavigationBar con «Recorded» a la derecha; Detail con «< Label»
