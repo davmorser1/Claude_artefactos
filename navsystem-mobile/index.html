@@ -468,19 +468,19 @@
       </div>
       <div class="ctrl">
         <label for="dStatus">D1 · Distancia StatusBar</label>
-        <span class="num"><input type="number" id="dStatusN" min="4" max="64"><em>px</em></span>
+        <span class="num"><input type="number" id="dStatusN" min="4" max="64"><em>dp</em></span>
         <input type="range" id="dStatus" min="4" max="64">
         <small>Scroll desde el top para pasar de Transparent a Degree. Máximo 64px: el espacio entre StatusBar y FilterSet, para que llegue en Degree al anclaje. Sigue al scroll 1:1.</small>
       </div>
       <div class="ctrl">
         <label for="dBlur">D2 · Distancia a Blur</label>
-        <span class="num"><input type="number" id="dBlurN" min="4" max="240"><em>px</em></span>
+        <span class="num"><input type="number" id="dBlurN" min="4" max="240"><em>dp</em></span>
         <input type="range" id="dBlur" min="4" max="240">
         <small>Desde que StatusBar y FilterSet se juntan (scroll 64px), distancia para que el Blur compartido aparezca por completo. También es el tramo final en el que desaparece al volver al top.</small>
       </div>
             <div class="ctrl">
         <label for="dReveal">D3 · Distancia de subida</label>
-        <span class="num"><input type="number" id="dRevealN" min="16" max="400"><em>px</em></span>
+        <span class="num"><input type="number" id="dRevealN" min="16" max="400"><em>dp</em></span>
         <input type="range" id="dReveal" min="16" max="400">
         <small>Scroll hacia arriba necesario para que la TopBar entre entera desde el borde superior (recorrido de 106px). 106 = 1:1. Menos = entra más rápido; más = más lento. Al bajar se esconde con la misma relación.</small>
       </div>
@@ -918,7 +918,7 @@
     const sh = $('hdrShadow'); sh.style.top = Math.max(0, hbH) + 'px'; sh.style.opacity = blur.toFixed(3); sh.style.visibility = blur > 0 ? 'visible' : 'hidden';
 
     // panel en vivo
-    $('lvY').textContent = Math.round(y) + ' px';
+    $('lvY').textContent = Math.round(y) + ' dp';
     $('lvDir').textContent = dir > 0 ? '↓ abajo' : dir < 0 ? '↑ arriba' : '—';
     const pg = Math.round(grad*100);
     $('lvG').textContent = pg + '%'; $('bG').style.width = pg + '%';
@@ -929,8 +929,8 @@
     const nonSt = L.filter(e => e.k !== 'status');
     $('lvTb').textContent = desc(nonSt[0]);
     $('lvFs').textContent = desc(nonSt[1]);
-    $('lvBh').textContent = Math.round(hbH) + ' px';
-    $('hud').textContent = `scroll ${Math.round(y)}px · D2 ${Math.round(clamp(S, 0, cfg.dBlur))}/${cfg.dBlur}px · blur ${pb}%`;
+    $('lvBh').textContent = Math.round(hbH) + ' dp';
+    $('hud').textContent = `scroll ${Math.round(y)}dp · D2 ${Math.round(clamp(S, 0, cfg.dBlur))}/${cfg.dBlur}dp · blur ${pb}%`;
     const m = $('lvMode'); m.textContent = capped ? `Limitada a ${cfg.tReveal} ms` : 'Por distancia (D3)'; m.className = 'tag ' + (capped ? 'warn' : 'ok');
   }
 
@@ -1153,10 +1153,10 @@
     L = L || headerElems();
     for (const e of L) {
       const top = e.pos !== undefined ? e.pos : e.nat - y;
-      items.push({ key: p + ':' + e.k, col: G_COL[e.k], top, H: e.H, label: `${nm[e.k]} · ${Math.round(e.H)}px`, op: top + e.H > 0.5 ? 1 : 0 });
+      items.push({ key: p + ':' + e.k, col: G_COL[e.k], top, H: e.H, label: `${nm[e.k]} · ${Math.round(e.H)}dp`, op: top + e.H > 0.5 ? 1 : 0 });
     }
-    items.push({ key: 'blur', col: G_COL.blur, top: 0, H: Math.max(0, blurH), label: `Blur · ${Math.round(blurH)}px`, op: blur, right: true });
-    items.push({ key: 'shadow', col: G_COL.shadow, top: Math.max(0, blurH), H: 16, label: 'Sombra · 16px', op: blur, right: true });
+    items.push({ key: 'blur', col: G_COL.blur, top: 0, H: Math.max(0, blurH), label: `Blur · ${Math.round(blurH)}dp`, op: blur, right: true });
+    items.push({ key: 'shadow', col: G_COL.shadow, top: Math.max(0, blurH), H: 16, label: 'Sombra · 16dp', op: blur, right: true });
     const live = new Set(items.map(i => i.key));
     for (const k in gEls) if (!live.has(k)) { gEls[k].remove(); delete gEls[k]; }   // otra página: fuera
     for (const it of items) {
