@@ -646,7 +646,7 @@
   const blurCfg = () => cfg.os === 'ios' ? cfg.blurIos : cfg.blurAndroid;
   // Comportamiento por página y elemento: fijo (sticky) o no; si no es fijo, cuándo vuelve
   //   ret: 'scroll' = vuelve al recuperar el scroll (scroll ↑) · 'top' = vuelve solo al llegar arriba
-  const PAGE_ELEMS = { home: ['status','topbar','filter'], section: ['status','topbar'], level2: ['status','topbar'], detail: ['status','topbar','tabs'], search: ['status','tabs','filter'] };
+  const PAGE_ELEMS = { home: ['topbar','filter'], section: ['topbar'], level2: ['topbar'], detail: ['topbar','tabs'], search: ['tabs','filter'] };   // la StatusBar es del sistema: siempre fija
   const BEHAV_DEFAULT = r => ({
     home:   { status: { fixed: true, ret: r }, topbar: { fixed: false, ret: r }, filter: { fixed: true, ret: r } },
     section:{ status: { fixed: true, ret: r }, topbar: { fixed: false, ret: r } },
@@ -658,7 +658,7 @@
     const def = BEHAV_DEFAULT(r), b = cfg.behav || {};
     if (cfg.qJoin) { b.search = b.search || {}; b.search.tabs = { fixed: true, ret: r }; }
     cfg.behav = {};
-    for (const p in def) { cfg.behav[p] = {}; for (const e in def[p]) cfg.behav[p][e] = { ...def[p][e], ...((b[p] || {})[e] || {}) }; }
+    for (const p in def) { cfg.behav[p] = {}; for (const e in def[p]) if (e !== 'status') cfg.behav[p][e] = { ...def[p][e], ...((b[p] || {})[e] || {}) }; }
     delete cfg.tbOnlyTop; delete cfg.qJoin;
   }
   const bh = (p, e) => cfg.behav[p][e];
@@ -809,7 +809,7 @@
                                L.push({ k: 'tabs', el: $('tabsD'), nat: tabsStart(), H: 40, base0: true }); }
     else if (p === 'search') { L.push({ k: 'tabs', el: $('tabsQ'), nat: STATUS_H, H: 40 });
                                L.push({ k: 'filter', el: $('searchIn'), nat: FILTER_TOP, H: 80 }); }
-    L.forEach(e => { const c = bh(p, e.k); e.fixed = c.fixed; e.ret = c.ret; });
+    L.forEach(e => { if (e.k === 'status') { e.fixed = true; e.ret = 'top'; return; } const c = bh(p, e.k); e.fixed = c.fixed; e.ret = c.ret; });
     return L;
   }
   // Estado por elemento: uT (lo que pide el scroll) y u (lo pintado, limitado por T al entrar); cur = borde de encima
