@@ -262,6 +262,18 @@
   button.b{background:var(--panel-2);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:7px 11px;font:inherit;font-size:13px;cursor:pointer}
   button.b:hover{border-color:#444}
   button.b.pri{background:var(--accent);border-color:var(--accent);color:#111;font-weight:600}
+  .bh{margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2)}
+  .bh-head{margin-bottom:8px;color:#e6e6e6}
+  .bh-seg{display:flex;flex-wrap:wrap;justify-self:start;margin-bottom:10px}
+  .bh-seg button{padding:5px 9px}
+  .bh-row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+  .bh-row:first-child{border-top:0}
+  .bh-row .nm{color:#e6e6e6}
+  .bh-row .nm em{display:block;font-style:normal;font-size:11px;color:var(--muted)}
+  .bh-row label{display:flex;align-items:center;gap:6px;color:#cfcfcf;font-size:13px}
+  .bh-row select{background:var(--panel);color:#e6e6e6;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:12px;padding:4px 6px}
+  .bh-row select:disabled{opacity:.35}
+  .bh small{display:block;margin-top:8px}
   .check{display:flex;align-items:center;gap:8px;margin-top:10px;color:#cfcfcf}
 
   .live{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-variant-numeric:tabular-nums}
@@ -473,8 +485,12 @@
         <input type="range" id="tReveal" min="0" max="2000" step="10">
         <small>Con scroll hacia arriba, la entrada completa de la TopBar nunca dura menos que este tiempo, aunque el scroll sea muy rápido. Con scroll lento manda D3. Independiente de la distancia. 0 = desactivado (solo D3).</small>
       </div>
-      <label class="check" style="margin:0 0 14px"><input type="checkbox" id="tbOnlyTop"> La TopBar solo vuelve al llegar arriba</label>
-      <label class="check" style="margin:-6px 0 14px"><input type="checkbox" id="qJoin"> Unir tabs e input en buscador</label>
+      <div class="bh" id="bhBlock">
+        <div class="bh-head"><b>Comportamiento por página</b></div>
+        <span class="seg bh-seg" id="bhPageSeg"><button data-p="home">Home</button><button data-p="section">Section</button><button data-p="level2">2º level</button><button data-p="detail">Detail</button><button data-p="search">Buscador</button></span>
+        <div class="bh-rows" id="bhRows"></div>
+        <small>Fijo: se queda anclado bajo lo que tenga encima. No fijo: sale con el scroll y vuelve al recuperar el scroll (scroll ↑, con D3 y T) o solo al llegar arriba. Al cambiar de página aquí también cambia el prototipo.</small>
+      </div>
       <div class="ctrl">
         <label for="ease">Curva</label>
         <select id="ease">
@@ -528,8 +544,8 @@
         <dt>Dirección</dt><dd id="lvDir">—</dd>
         <dt>StatusBar</dt><dd><span class="tag" id="lvSb">Transparent</span></dd>
         <dt>· Degree</dt><dd><span class="bar"><b id="bG"></b></span><span id="lvG">0%</span></dd>
-        <dt>TopBar</dt><dd><span class="tag" id="lvTb">Visible</span></dd>
-        <dt>FilterSet</dt><dd><span class="tag" id="lvFs">Con el contenido</span></dd>
+        <dt>1.º bajo StatusBar</dt><dd><span class="tag" id="lvTb">Visible</span></dd>
+        <dt>2.º elemento</dt><dd><span class="tag" id="lvFs">Con el contenido</span></dd>
         <dt>blur</dt><dd><span class="bar"><b id="bB"></b></span><span id="lvB">0%</span></dd>
         <dt>· Alto</dt><dd id="lvBh">170 px</dd>
         <dt>Subida</dt><dd><span class="tag ok" id="lvMode">Por distancia (D3)</span></dd>
@@ -621,13 +637,31 @@
 
 <script>
 (() => {
-  const DEFAULTS = { dStatus: 64, dBlur: 130, dReveal: 100, tReveal: 690, ease: 'linear', mode: 'layout', orient: 'v', tbOnlyTop: true, qJoin: false, page: 'home', os: 'ios', blurAndroid: { color: '#000000', op: 75, amt: 20 }, blurIos: { color: '#000000', op: 75, amt: 20 } };   // configuración de David (27/11)
+  const DEFAULTS = { dStatus: 64, dBlur: 130, dReveal: 100, tReveal: 690, ease: 'linear', mode: 'layout', orient: 'v', page: 'home', os: 'ios', blurAndroid: { color: '#000000', op: 75, amt: 20 }, blurIos: { color: '#000000', op: 75, amt: 20 } };   // configuración de David (27/11)
   const cfg = { ...DEFAULTS };
   try { const saved = JSON.parse(localStorage.getItem('navsys-cfg-v6') || '{}'); Object.assign(cfg, saved); cfg.dStatus = Math.min(64, cfg.dStatus); } catch (e) {}
   // Blur por sistema (migra la config única anterior a ambos)
   if (cfg.blurColor !== undefined) { const b = { color: cfg.blurColor, op: cfg.blurOp ?? 75, amt: cfg.blurAmt ?? 20 }; cfg.blurAndroid = { ...b }; cfg.blurIos = { ...b }; delete cfg.blurColor; delete cfg.blurOp; delete cfg.blurAmt; }
   cfg.blurAndroid = { ...DEFAULTS.blurAndroid, ...cfg.blurAndroid }; cfg.blurIos = { ...DEFAULTS.blurIos, ...cfg.blurIos };
   const blurCfg = () => cfg.os === 'ios' ? cfg.blurIos : cfg.blurAndroid;
+  // Comportamiento por página y elemento: fijo (sticky) o no; si no es fijo, cuándo vuelve
+  //   ret: 'scroll' = vuelve al recuperar el scroll (scroll ↑) · 'top' = vuelve solo al llegar arriba
+  const PAGE_ELEMS = { home: ['status','topbar','filter'], section: ['status','topbar'], level2: ['status','topbar'], detail: ['status','topbar','tabs'], search: ['status','tabs','filter'] };
+  const BEHAV_DEFAULT = r => ({
+    home:   { status: { fixed: true, ret: r }, topbar: { fixed: false, ret: r }, filter: { fixed: true, ret: r } },
+    section:{ status: { fixed: true, ret: r }, topbar: { fixed: false, ret: r } },
+    level2: { status: { fixed: true, ret: r }, topbar: { fixed: false, ret: r } },
+    detail: { status: { fixed: true, ret: r }, topbar: { fixed: false, ret: r }, tabs: { fixed: true, ret: r } },
+    search: { status: { fixed: true, ret: r }, tabs: { fixed: false, ret: r }, filter: { fixed: true, ret: r } } });
+  {
+    const r = cfg.tbOnlyTop === false ? 'scroll' : 'top';      // migra la casilla anterior
+    const def = BEHAV_DEFAULT(r), b = cfg.behav || {};
+    if (cfg.qJoin) { b.search = b.search || {}; b.search.tabs = { fixed: true, ret: r }; }
+    cfg.behav = {};
+    for (const p in def) { cfg.behav[p] = {}; for (const e in def[p]) cfg.behav[p][e] = { ...def[p][e], ...((b[p] || {})[e] || {}) }; }
+    delete cfg.tbOnlyTop; delete cfg.qJoin;
+  }
+  const bh = (p, e) => cfg.behav[p][e];
 
   let STATUS_H = 42;                              // 0 en iOS horizontal: sin StatusBar
   let TOPBAR_H = 64, FILTER_TOP = 106, TB_OUT = 106;   // Buscador: SearchTabs 40 + SearchInput 80
@@ -739,105 +773,139 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   const setRadius = (el, p) => { const f = `blur(${(BLUR_PX * p).toFixed(2)}px)`; el.style.backdropFilter = f; el.style.webkitBackdropFilter = f; };
 
-  // uT = posición que pide el scroll; u = posición pintada (0–106). 106 = fuera de pantalla por arriba.
-  let uT = 0, u = 0;
+  // ---------- cabecera genérica ----------
+  // Pila de elementos de arriba abajo (StatusBar, TopBar, Tabs, Filter según la página). Cada uno tiene una posición
+  // natural N = natTop − y (va con el contenido).
+  //   Fijo:    pos = max(cur, N)          → sube con el contenido y se ancla bajo lo visible de encima (sticky).
+  //   No fijo: pos = max(N, cur − u)      → u = cuánto se ha escondido por arriba (0 … cur + H = fuera del dispositivo).
+  //            Vuelve con scroll ↑ (relación D3, nunca en menos de T) o solo al llegar arriba (u ≤ lo que esconde el contenido).
+  const NAMES = { status: 'Status bar', topbar: 'TopBar', tabs: 'Tabs', filter: 'Filter' };
+  function subName(p, e, land) {
+    if (e === 'topbar') return p === 'home' && land ? 'TopBar + FilterSet (horizontal)' : p === 'detail' ? 'TopAppBar' : p === 'level2' ? 'TopAppBar con título' : 'TopBar';
+    if (e === 'tabs') return p === 'search' ? 'SearchTabs (Modo clásico / IA)' : 'TabsRow';
+    if (e === 'filter') return p === 'search' ? 'SearchInput' : 'FilterSet (solo vertical)';
+    return 'StatusBar';
+  }
+  function renderBehav() {
+    const p = cfg.page, land = cfg.orient === 'h';
+    document.querySelectorAll('#bhPageSeg button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+    $('bhRows').innerHTML = PAGE_ELEMS[p].map(e => { const c = bh(p, e); return `<div class="bh-row" data-e="${e}">
+      <span class="nm">${NAMES[e]}<em>${subName(p, e, land)}</em></span>
+      <label><input type="checkbox" ${c.fixed ? 'checked' : ''}> Fijo</label>
+      <select ${c.fixed ? 'disabled' : ''} title="Cuándo vuelve"><option value="scroll" ${c.ret === 'scroll' ? 'selected' : ''}>Vuelve con scroll ↑</option><option value="top" ${c.ret === 'top' ? 'selected' : ''}>Vuelve al llegar arriba</option></select>
+    </div>`; }).join('');
+  }
+  // Elementos activos de la página actual, de arriba abajo
+  function headerElems() {
+    const p = cfg.page, land = cfg.orient === 'h', L = [];
+    if (STATUS_H > 0) L.push({ k: 'status', el: $('statusbar'), nat: 0, H: STATUS_H });
+    if (p === 'home') {
+      if (land) L.push({ k: 'topbar', el: $('topbarL'), nat: STATUS_H, H: TOPBAR_H });
+      else { L.push({ k: 'topbar', el: $('topbar'), c: $('tbContent'), fade: true, nat: STATUS_H, H: TOPBAR_H });
+             L.push({ k: 'filter', el: $('filterset'), nat: FILTER_TOP, H: 64 }); }
+    } else if (p === 'section') L.push({ k: 'topbar', el: $('topbarS'), nat: STATUS_H, H: TOPBAR_H });
+    else if (p === 'level2') L.push({ k: 'topbar', el: $('topbarC'), nat: STATUS_H, H: TOPBAR_H });
+    else if (p === 'detail') { L.push({ k: 'topbar', el: $('topbarD'), nat: STATUS_H, H: TOPBAR_H });
+                               L.push({ k: 'tabs', el: $('tabsD'), nat: tabsStart(), H: 40, base0: true }); }
+    else if (p === 'search') { L.push({ k: 'tabs', el: $('tabsQ'), nat: STATUS_H, H: 40 });
+                               L.push({ k: 'filter', el: $('searchIn'), nat: FILTER_TOP, H: 80 }); }
+    L.forEach(e => { const c = bh(p, e.k); e.fixed = c.fixed; e.ret = c.ret; });
+    return L;
+  }
+  // Estado por elemento: uT (lo que pide el scroll) y u (lo pintado, limitado por T al entrar); cur = borde de encima
+  let HS = {};                                     // k → { uT, u, cur, pos, capped }
+  const hs = k => HS[k] || (HS[k] = { uT: 0, u: 0, cur: 0, pos: 0, capped: false });
+  function resetHeader() {
+    for (const k in HS) { const e = HS[k]; e.uT = e.u = 0; e.capped = false; }
+    ['statusbar','topbar','topbarL','topbarS','topbarC','topbarD','tabsD','tabsQ','searchIn','filterset'].forEach(id => { const el = $(id); el.style.transform = ''; el.style.visibility = ''; });
+    $('tbContent').style.opacity = '';
+  }
+  let capped = false;
 
   function onScroll() {
     const y = Math.max(0, scroller.scrollTop);
     const dy = y - lastY;
     if (dy !== 0) dir = Math.sign(dy);
     lastY = y;
-    // Header flotando sobre el contenido: la TopBar sube/baja con la relación de D3.
-    // Header en su sitio: va pegado al contenido (1:1). Nunca más escondida que el propio scroll (u ≤ y).
-    const prevFy = Math.max(STATUS_H, STATUS_H - uT + TOPBAR_H);
-    const prevFloating = prevFy - FILTER_TOP + (y - dy) > 0;
-    const k = prevFloating ? TB_OUT / cfg.dReveal : 1;
-    // Opción «solo vuelve arriba»: con el header flotando, el scroll ↑ no la hace entrar;
-    // vuelve pegada al contenido cuando llega a su sitio (u ≤ y la trae al acercarse al top).
-    const hold = cfg.tbOnlyTop && prevFloating && dy < 0;
-    uT = y <= 0 ? 0 : Math.min(y, hold ? uT : clamp(uT + dy * k, 0, TB_OUT));
+    for (const e of headerElems()) {
+      if (e.fixed) continue;
+      const st = hs(e.k), maxU = st.cur + e.H;
+      const natHidPrev = st.cur - (e.nat - (y - dy));         // lo que esconde el contenido (antes)
+      const natHid = st.cur - (e.nat - y);                    // … y ahora
+      const floating = st.uT < natHidPrev - 0.5;              // despegado del contenido
+      const k = floating ? maxU / cfg.dReveal : 1;
+      if (y <= 0) st.uT = 0;
+      else {
+        if (dy > 0 || e.ret === 'scroll') st.uT += dy * k;    // «al llegar arriba»: con scroll ↑ no entra
+        st.uT = clamp(st.uT, 0, maxU);
+        st.uT = Math.min(st.uT, Math.max(0, natHid));         // nunca más escondido que lo que esconde el contenido
+      }
+    }
     step(0);
-    if (u !== uT && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+    if (!raf && Object.values(HS).some(st => st.u !== st.uT)) { last = performance.now(); raf = requestAnimationFrame(tick); }
   }
 
-  // Tiempo mínimo de subida: la entrada de la TopBar (106px) nunca dura menos de T ms.
-  // Si el scroll ↑ pide más velocidad, se limita a 106 / T px por ms. Al esconderse (scroll ↓) sigue al scroll.
-  let raf = 0, last = 0, capped = false;
+  // Tiempo mínimo de entrada: un elemento nunca entra en menos de T ms (velocidad máx. = recorrido / T)
+  let raf = 0, last = 0;
   function step(dt) {
     const y = lastY;
-    if (uT < u && cfg.tReveal > 0) {                   // entrando
-      const maxStep = TB_OUT * dt / cfg.tReveal;
-      capped = u - uT > maxStep;
-      u = capped ? u - maxStep : uT;
-    } else {                                           // escondiéndose o sin límite
-      u = uT; capped = false;
+    capped = false;
+    for (const e of headerElems()) {
+      const st = hs(e.k);
+      if (e.fixed) { st.u = st.uT = 0; st.capped = false; continue; }
+      const maxU = st.cur + e.H;
+      if (st.uT < st.u && cfg.tReveal > 0) {
+        const maxStep = maxU * dt / cfg.tReveal;
+        st.capped = st.u - st.uT > maxStep;
+        st.u = st.capped ? st.u - maxStep : st.uT;
+      } else { st.u = st.uT; st.capped = false; }
+      st.u = Math.min(st.u, Math.max(0, st.cur - (e.nat - y)));
+      if (y <= 0) { st.u = 0; st.capped = false; }
+      capped = capped || st.capped;
     }
-    u = Math.min(u, y);                                // nunca más escondida que el propio scroll
-    if (y <= 0) { u = 0; capped = false; }
-    if (cfg.page === 'search' && cfg.qJoin) { u = uT = 0; capped = false; }   // unidos y sticky: la barra no se esconde
     render();
   }
   function tick(now) {
-    const dt = Math.min(250, now - last); last = now;  // tiempo real
+    const dt = Math.min(250, now - last); last = now;
     step(dt);
-    raf = (u !== uT) ? requestAnimationFrame(tick) : 0;
+    raf = Object.values(HS).some(st => st.u !== st.uT) ? requestAnimationFrame(tick) : 0;
     if (!raf && capped) { capped = false; render(); }
   }
 
   let blurPrev = 0, blurPrevY = 0;
   function render() {
     const y = lastY, ease = EASES[cfg.ease] || EASES.linear;
-    const tbY = STATUS_H - u;                          // 42 → −64
-    const fy = Math.max(STATUS_H, tbY + TOPBAR_H);     // FilterSet: bajo la TopBar, nunca por encima de la StatusBar
-    const overlap = fy - FILTER_TOP + y;               // contenido que ha pasado por debajo del header
-    const grad = ease(clamp(y / cfg.dStatus));         // Paso 1: Transparent → Degree
-    const land = cfg.orient === 'h', sec = cfg.page === 'section', det = cfg.page === 'detail', lvl2 = cfg.page === 'level2', srch = cfg.page === 'search';
-    const join = srch && !!cfg.qJoin;                  // Buscador: SearchTabs + SearchInput unidos y sticky (siempre fijos)
-    const barOnly = !srch && (land || sec || det || lvl2);
-    // Solo barra (Home horizontal y Section): con la barra fuera queda la StatusBar en Degree (sin blur);
-    // el blur entra con la barra desde el borde superior.
-    const barIn = barOnly ? clamp((TB_OUT - u) / TOPBAR_H) : 1;
-    // Solo barra: el blur sigue a lo que la barra va «adelantada» respecto al contenido (y − u). Al bajar la barra sale
-    // pegada al contenido (u = y) y el blur queda a 0: así no aparece un blur parcial sobre la StatusBar mientras sale.
-    let blur = barOnly ? ease(clamp((y - u - 1) / cfg.dBlur)) * barIn : ease(clamp(overlap / cfg.dBlur));
-    // Al bajar el blur nunca crece (solo puede irse con la barra): evita un blur parcial sobre la StatusBar mientras sale.
-    if (barOnly && y > blurPrevY) blur = Math.min(blur, blurPrev);
-    blurPrevY = y; blurPrev = blur;
-    // Detail: la TabsRow sube con el contenido y se ancla bajo la cabecera visible (StatusBar + TopBar si está).
-    // El blur arranca en 0 cuando se ancla y llega al 100% en D2 (como el FilterSet en Home).
-    let tabsY = 0, tabsPinned = false;
-    if (det) {
-      const isReal = $('phone').classList.contains('real');
-      const tabsNat = tabsStart() - y;
-      tabsY = Math.max(fy, tabsNat);
-      tabsPinned = tabsNat < fy;
-      blur = Math.max(blur, ease(clamp((fy - tabsNat) / cfg.dBlur)));
-    }   // Paso 2 / tramo final: entra y sale en D2
-    const floating = overlap > 0;
-
-    // TopBar: pasa por detrás de la StatusBar hasta el borde superior del dispositivo.
-    // Logo e iconos se desvanecen mientras están detrás de la StatusBar (evita que el Blur los difumine en un destello).
-    const TB = lvl2 ? $('topbarC') : srch ? $('tabsQ') : det ? $('topbarD') : sec ? $('topbarS') : land ? $('topbarL') : $('topbar'), TBC = lvl2 ? $('tbContentC') : srch ? $('tqContent') : det ? $('tbContentD') : sec ? $('tbContentS') : land ? $('tbContentL') : $('tbContent');
-    TB.style.transform = `translateY(${tbY - STATUS_H}px)`;
-    // Vertical: logo e iconos se desvanecen detrás de la StatusBar. Horizontal: la barra se ve entera durante
-    // todo el recorrido, así entra visiblemente desde el borde superior del dispositivo.
-    TBC.style.opacity = (barOnly || srch) ? 1 : 1 - clamp((u - 16) / (TOPBAR_H - 16));
-    TB.style.visibility = u >= TB_OUT ? 'hidden' : 'visible';
-
-    // FilterSet (solo vertical): sube con el contenido y se ancla bajo la StatusBar
-    if (det) {
-      $('tabsD').style.transform = `translateY(${tabsY}px)`;
-
+    const grad = ease(clamp(y / cfg.dStatus));         // StatusBar: Transparent → Degree (D1)
+    const L = headerElems();
+    let cur = 0, B = null;
+    for (const e of L) {
+      const st = hs(e.k), N = e.nat - y;
+      st.cur = cur;
+      const pos = e.fixed ? Math.max(cur, N) : Math.max(N, cur - st.u);
+      st.pos = pos;
+      const inHeader = pos > N + 0.5 || N <= cur + 0.5;  // despegado del contenido o pegado al borde de encima
+      e.pos = pos; e.N = N; e.inHeader = inHeader; e.cur = cur;
+      e.el.style.transform = `translateY(${pos - (e.base0 ? 0 : e.nat)}px)`;
+      e.el.style.visibility = pos + e.H <= 0.5 ? 'hidden' : 'visible';
+      // TopBar de Home vertical: logo e iconos se desvanecen mientras pasan por detrás de lo que tienen encima
+      if (e.c) e.c.style.opacity = 1 - clamp((cur - pos - 16) / (e.H - 16));
+      if (inHeader) { cur = Math.max(cur, pos + e.H); if (e.k !== 'status' && pos + e.H > e.cur + 0.5) B = e; }
     }
-    if (!barOnly) (srch ? $('searchIn') : $('filterset')).style.transform = `translateY(${fy - FILTER_TOP}px)`;
+    // Blur: contenido que ha pasado por debajo del elemento más bajo de la cabecera (S), entra en D2.
+    // Si ese elemento no es fijo, el blur va con lo visible de él y al bajar nunca crece.
+    let blur = 0, hbH = STATUS_H, S = 0;
+    if (B) {
+      S = (B.pos + B.H) - (B.N + B.H);
+      const vis = B.fixed ? 1 : clamp((B.pos + B.H - B.cur) / B.H);
+      blur = ease(clamp((S - (B.fixed ? 0 : 1)) / cfg.dBlur)) * vis;
+      if (!B.fixed && y > blurPrevY) blur = Math.min(blur, blurPrev);
+      hbH = B.pos + B.H;
+    }
+    blurPrevY = y; blurPrev = blur;
 
-    // StatusBar: Transparent → Degree
     $('sbBg').style.opacity = grad;
-
-    // Blur compartido: de y 0 al borde inferior del FilterSet
     const hb = $('hdrBlur');
-    hb.style.height = (det && tabsPinned ? tabsY + 40 : fy + FILTER_H) + 'px';
-    // Componente «blur» completo (caja #000000 al 75% + desenfoque 10px CSS = background blur 20): solo cambia su opacidad
+    hb.style.height = Math.max(0, hbH) + 'px';
     hb.style.opacity = blur.toFixed(3);
     hb.style.visibility = blur > 0 ? 'visible' : 'hidden';
 
@@ -849,11 +917,12 @@
     const pb = Math.round(blur*100);
     $('lvB').textContent = pb + '%'; $('bB').style.width = pb + '%';
     $('lvSb').textContent = pg >= 100 ? 'Degree' : pg > 0 ? 'Transparent → Degree' : 'Transparent';
-
-    $('lvTb').textContent = u >= TB_OUT ? 'Oculta' : (u > 0 ? (dir < 0 ? 'Entrando desde arriba' : 'Saliendo por arriba') : 'Visible');
-    $('lvFs').textContent = (floating ? (fy <= STATUS_H ? 'Anclado bajo StatusBar' : 'Bajo la TopBar') : 'Con el contenido') ; $('lvBh').textContent = Math.round(fy + FILTER_H) + ' px';
-    const d2v = clamp(det ? fy - (tabsStart() - y) : overlap, 0, cfg.dBlur);
-    $('hud').textContent = `scroll ${Math.round(y)}px · D2 ${Math.round(d2v)}/${cfg.dBlur}px · blur ${pb}%`;
+    const desc = e => !e ? '—' : e.pos + e.H <= 0.5 ? 'Oculto' : e.fixed ? (e.pos > e.N + 0.5 ? 'Anclado' : 'Con el contenido') : (hs(e.k).u > 0 ? (e.pos > e.N + 0.5 ? (dir < 0 ? 'Entrando desde arriba' : 'Saliendo por arriba') : 'Saliendo con el contenido') : 'Visible');
+    const nonSt = L.filter(e => e.k !== 'status');
+    $('lvTb').textContent = desc(nonSt[0]);
+    $('lvFs').textContent = desc(nonSt[1]);
+    $('lvBh').textContent = Math.round(hbH) + ' px';
+    $('hud').textContent = `scroll ${Math.round(y)}px · D2 ${Math.round(clamp(S, 0, cfg.dBlur))}/${cfg.dBlur}px · blur ${pb}%`;
     const m = $('lvMode'); m.textContent = capped ? `Limitada a ${cfg.tReveal} ms` : 'Por distancia (D3)'; m.className = 'tag ' + (capped ? 'warn' : 'ok');
   }
 
@@ -961,16 +1030,12 @@
     $('ease').value = cfg.ease;
     applyBlurStyle();
     if (document.activeElement !== $('cfgText')) $('cfgText').value = JSON.stringify(cfg, null, 2);
-    $('tbOnlyTop').checked = !!cfg.tbOnlyTop;
-    $('qJoin').checked = !!cfg.qJoin;
-    if ($('idxJoin')) $('idxJoin').checked = !!cfg.qJoin;
-    if ($('idxOnlyTop')) $('idxOnlyTop').checked = !!cfg.tbOnlyTop;
+    renderBehav();
     document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === cfg.mode));
     $('phone').classList.toggle('real', cfg.mode === 'real');
     document.querySelectorAll('#orientSeg button').forEach(b => b.classList.toggle('on', b.dataset.o === cfg.orient));
     $('phone').classList.toggle('land', cfg.orient === 'h');
     const land = cfg.orient === 'h', sec = cfg.page === 'section', det = cfg.page === 'detail', lvl2 = cfg.page === 'level2', srch = cfg.page === 'search';
-    const join = srch && !!cfg.qJoin;                  // Buscador: SearchTabs + SearchInput unidos y sticky (siempre fijos)
     const barOnly = !srch && (land || sec || det || lvl2);
     const ios = cfg.os === 'ios';
     $('phone').classList.toggle('ios', ios);
@@ -978,7 +1043,7 @@
     if (!srch) $('phone').classList.remove('kb-on');
     fitKb();
     document.querySelectorAll('#osSeg button').forEach(b => b.classList.toggle('on', b.dataset.os === cfg.os));
-    setGeometry(barOnly, srch, ios, !srch && !sec && !det && !lvl2 && land, land, lvl2, join);
+    setGeometry(barOnly, srch, ios, !srch && !sec && !det && !lvl2 && land, land, lvl2);
     // iOS: NavigationBar con «Recorded» a la derecha; Detail con «< Label»
     if (!$('tbsTrail').dataset.and) $('tbsTrail').dataset.and = $('tbsTrail').innerHTML;
     $('tbsTrail').innerHTML = ios ? '<svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="white"/></svg>' : $('tbsTrail').dataset.and;
@@ -1036,22 +1101,29 @@
   document.querySelectorAll('#osSeg button').forEach(b => b.addEventListener('click', () => {
     if (cfg.os === b.dataset.os) return;
     cfg.os = b.dataset.os; syncInputs(); save(); toHash();
-    scroller.scrollTop = 0; lastY = 0; uT = 0; u = 0; fit(); syncInputs(); render();
+    scroller.scrollTop = 0; lastY = 0; resetHeader(); fit(); syncInputs(); render();
   }));
   document.querySelectorAll('#pageSeg button').forEach(b => b.addEventListener('click', () => {
     if (cfg.page === b.dataset.p) return;
     cfg.page = b.dataset.p; syncInputs(); save();
     toHash();
-    scroller.scrollTop = 0; lastY = 0; uT = 0; u = 0; fit(); render();
+    scroller.scrollTop = 0; lastY = 0; resetHeader(); fit(); render();
   }));
   document.querySelectorAll('#orientSeg button').forEach(b => b.addEventListener('click', () => {
     if (cfg.orient === b.dataset.o) return;
     cfg.orient = b.dataset.o; syncInputs(); save();
-    scroller.scrollTop = 0; lastY = 0; uT = 0; u = 0; fit(); render();
+    scroller.scrollTop = 0; lastY = 0; resetHeader(); fit(); render();
   }));
   document.querySelectorAll('#modeSeg button').forEach(b => b.addEventListener('click', () => { cfg.mode = b.dataset.m; syncInputs(); save(); toHash(); }));
-  $('tbOnlyTop').addEventListener('change', e => { cfg.tbOnlyTop = e.target.checked; syncInputs(); save(); });
-  $('qJoin').addEventListener('change', e => { cfg.qJoin = e.target.checked; syncInputs(); save(); onScroll(); });
+  document.querySelectorAll('#bhPageSeg button').forEach(b => b.addEventListener('click', () => {
+    const t = document.querySelector(`#pageSeg button[data-p="${b.dataset.p}"]`); if (t) t.click();
+  }));
+  $('bhRows').addEventListener('change', e => {
+    const row = e.target.closest('.bh-row'); if (!row) return;
+    const c = bh(cfg.page, row.dataset.e);
+    if (e.target.type === 'checkbox') c.fixed = e.target.checked; else c.ret = e.target.value;
+    resetHeader(); syncInputs(); save(); onScroll();
+  });
   $('ease').addEventListener('change', e => { cfg.ease = e.target.value; syncInputs(); save(); render(); });
   $('reset').addEventListener('click', () => { Object.assign(cfg, DEFAULTS); syncInputs(); save(); onScroll(); });
   $('jTop').addEventListener('click', () => { scroller.scrollTop = 0; });
@@ -1067,7 +1139,7 @@
       Object.keys(DEFAULTS).forEach(k => { if (k in v) cfg[k] = v[k]; });
       cfg.dStatus = Math.min(64, cfg.dStatus);
       $('cfgText').blur(); syncInputs(); save(); toHash();
-      scroller.scrollTop = 0; lastY = 0; uT = 0; u = 0; fit(); syncInputs(); render();
+      scroller.scrollTop = 0; lastY = 0; resetHeader(); fit(); syncInputs(); render();
     } catch (e) { $('cfgText').style.borderColor = '#e5484d'; setTimeout(() => $('cfgText').style.borderColor = '', 1500); }
   });
   $('copyCfg').addEventListener('click', async () => {
@@ -1080,8 +1152,7 @@ D1_status = ${cfg.dStatus}px   // StatusBar Transparent → Degree (máx. 64)
 D2_blur   = ${cfg.dBlur}px   // blur compartido: entra al juntarse, sale en el tramo final
 D3_reveal = ${cfg.dReveal}px  // scroll ↑ para que la TopBar entre entera (106 = 1:1)
 T_reveal  = ${cfg.tReveal}ms  // tiempo mínimo de entrada completa de la TopBar con scroll ↑
-soloArriba = ${cfg.tbOnlyTop}   // true: con scroll ↑ a mitad de página la TopBar no entra
-unirBuscador = ${!!cfg.qJoin}   // true: en Buscador, SearchTabs + SearchInput unidos y sticky bajo la StatusBar
+comportamiento (${cfg.page}) = ${PAGE_ELEMS[cfg.page].map(e => e + ': ' + (bh(cfg.page, e).fixed ? 'fijo' : (bh(cfg.page, e).ret === 'top' ? 'vuelve arriba' : 'vuelve con scroll ↑'))).join(' · ')}
 curve     = ${cfg.ease === 'linear' ? 'linear' : cfg.ease === 'decel' ? 'cubic-bezier(0,0,0,1)' : 'cubic-bezier(0.2,0,0,1)'}
 
 // En cada evento de scroll (y = scrollY)
@@ -1122,7 +1193,7 @@ TopBar.content.opacity = 1 − clamp((u − 16) / 48)   // detrás de la StatusB
     const o = window.innerWidth > window.innerHeight ? 'h' : 'v';
     if (o !== fsOrient) {
       fsOrient = o; cfg.orient = o;                    // no se guarda: solo refleja el dispositivo
-      syncInputs(); scroller.scrollTop = 0; lastY = 0; uT = 0; u = 0; render();
+      syncInputs(); scroller.scrollTop = 0; lastY = 0; resetHeader(); render();
     }
   }
   function fit() {
@@ -1158,7 +1229,7 @@ TopBar.content.opacity = 1 − clamp((u − 16) / 48)   // detrás de la StatusB
     if (['android', 'ios'].includes(os) && os !== cfg.os) { cfg.os = os; changed = true; }
     if (['home', 'section', 'detail', 'search', 'level2'].includes(pg) && pg !== cfg.page) { cfg.page = pg; changed = true; }
     if (['layout', 'real'].includes(md) && md !== cfg.mode) { cfg.mode = md; changed = true; }
-    if (changed) { syncInputs(); scroller.scrollTop = 0; lastY = 0; uT = 0; u = 0; fit(); syncInputs(); render(); }
+    if (changed) { syncInputs(); scroller.scrollTop = 0; lastY = 0; resetHeader(); fit(); syncInputs(); render(); }
   }
   function toHash() { try { history.replaceState(null, '', '#' + cfg.page + '-' + cfg.mode + '-' + cfg.os); } catch (e) {} }
 
@@ -1168,13 +1239,7 @@ TopBar.content.opacity = 1 − clamp((u − 16) / 48)   // detrás de la StatusB
     const block = (os, label) => `<h2>${label}</h2><div class="idx-grid">` + pages.map(([p, n]) =>
       `<div class="idx-card"><b>${n}</b><a href="#${p}-layout-${os}-full">Layout</a><a class="real" href="#${p}-real-${os}-full">Real</a></div>`).join('') + '</div>';
     $('indexV').innerHTML = '<h1>NavSystem Mobile · Índice</h1><p class="sub">Toca una opción para abrirla a pantalla completa. El giro sigue al dispositivo. Para volver aquí, usa «atrás» del navegador o abre el enlace con #index.</p>' +
-      '<label class="check idx-opt"><input type="checkbox" id="idxOnlyTop"> La TopBar solo vuelve al llegar arriba</label>' +
-      '<label class="check idx-opt"><input type="checkbox" id="idxJoin"> Unir tabs e input en buscador</label>' +
       block('android', 'Android') + block('ios', 'iOS');
-    $('idxOnlyTop').checked = !!cfg.tbOnlyTop;
-    $('idxOnlyTop').addEventListener('change', e => { cfg.tbOnlyTop = e.target.checked; syncInputs(); save(); });
-    $('idxJoin').checked = !!cfg.qJoin;
-    $('idxJoin').addEventListener('change', e => { cfg.qJoin = e.target.checked; syncInputs(); save(); });
     // Pantalla completa del navegador al abrir una opción (donde el navegador lo permita)
     $('indexV').addEventListener('click', e => {
       if (!e.target.closest('a')) return;
