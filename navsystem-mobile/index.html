@@ -795,7 +795,7 @@
     const p = cfg.page, land = cfg.orient === 'h';
     document.querySelectorAll('#bhPageSeg button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
     $('bhRows').innerHTML = PAGE_ELEMS[p].map(e => { const c = bh(p, e); return `<div class="bh-row" data-e="${e}">
-      <span class="nm">${NAMES[e]}<em>${subName(p, e, land)}</em></span>
+      <span class="nm">${p === 'search' && e === 'filter' ? 'Search input' : NAMES[e]}<em>${subName(p, e, land)}</em></span>
       <label><input type="checkbox" ${c.fixed ? 'checked' : ''}> Fijo</label>
       <select ${c.fixed ? 'disabled' : ''} title="Cuándo vuelve"><option value="scroll" ${c.ret === 'scroll' ? 'selected' : ''}>Vuelve con scroll ↑</option><option value="top" ${c.ret === 'top' ? 'selected' : ''}>Vuelve al llegar arriba</option></select>
     </div>`; }).join('');
