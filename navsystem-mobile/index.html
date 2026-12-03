@@ -241,12 +241,10 @@
   .phone.kb-on .sq-field{border-color:#fff}
   .hud{position:absolute;left:50%;transform:translateX(-50%);bottom:34px;z-index:45;pointer-events:none;font:500 11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#fff;background:rgba(20,20,20,.78);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:5px 9px;white-space:nowrap}
   .phone.land .hud{bottom:12px}
-  .gbox{display:none;position:absolute;left:0;right:0;border-top:1px dashed var(--accent);border-bottom:1px dashed var(--accent);box-sizing:border-box;z-index:40;pointer-events:none}
+  .gbox{display:none;position:absolute;left:0;right:0;border-top:1px dashed;border-bottom:1px dashed;box-sizing:border-box;pointer-events:none;transition:opacity .25s ease}
   .guides .gbox{display:block}
-  .gbox span{position:absolute;left:6px;top:50%;transform:translateY(-50%);font-size:10px;line-height:14px;color:var(--accent);background:rgba(20,20,20,.85);padding:0 4px;border-radius:3px;white-space:nowrap}
-  .gbox.gblur{border-color:#4fd1ff;z-index:41}
-  .gbox.gblur span{color:#4fd1ff;left:auto;right:6px}
-  .gbox.gsh span{top:auto;bottom:-15px;transform:none}
+  .gbox span{position:absolute;left:6px;top:50%;transform:translateY(-50%);font-size:10px;line-height:14px;background:rgba(20,20,20,.85);padding:0 4px;border-radius:3px;white-space:nowrap}
+  .gbox span.r{left:auto;right:6px}
   .guide{display:none;position:absolute;left:0;right:0;height:0;border-top:1px dashed var(--accent);z-index:40;pointer-events:none}
   .guide span{position:absolute;right:6px;top:-16px;font-size:10px;color:var(--accent);background:rgba(20,20,20,.8);padding:0 4px;border-radius:3px}
 
@@ -915,7 +913,7 @@
     hb.style.height = Math.max(0, hbH) + 'px';
     hb.style.opacity = blur.toFixed(3);
     hb.style.visibility = blur > 0 ? 'visible' : 'hidden';
-    buildGuides(L, Math.max(0, hbH), blur > 0);
+    buildGuides(L, Math.max(0, hbH), blur);
     // Sombra: siempre 16px reales, degradado de Figma; su opacidad va con la del blur
     const sh = $('hdrShadow'); sh.style.top = Math.max(0, hbH) + 'px'; sh.style.opacity = blur.toFixed(3); sh.style.visibility = blur > 0 ? 'visible' : 'hidden';
 
@@ -1139,24 +1137,37 @@
   $('reset').addEventListener('click', () => { Object.assign(cfg, DEFAULTS); syncInputs(); save(); onScroll(); });
   $('jTop').addEventListener('click', () => { scroller.scrollTop = 0; });
   $('guides').addEventListener('change', e => { $('phone').classList.toggle('guides', e.target.checked); render(); });
-  // Guías: una caja por componente de la página (línea arriba y abajo) con su alto absoluto, en su posición real
-  // de cada momento: se desplazan con el scroll. También el componente Blur y su sombra cuando están visibles.
-  function buildGuides(L, blurH, blurOn) {
+  // Guías: una caja por componente con su alto absoluto, en su posición real de cada momento (se desplazan con él).
+  // Cada elemento tiene su color. Las cajas pegadas comparten línea (sin líneas dobles). Las que aparecen lo hacen por opacidad.
+  const G_COL = { status: '#ffd166', topbar: '#a99bff', tabs: '#ff7aa2', filter: '#5ee6a8', blur: '#4fd1ff', shadow: '#ff9f43' };
+  const gEls = {};
+  function gEl(key) {
+    if (!gEls[key]) { const d = document.createElement('div'); d.className = 'gbox'; d.innerHTML = '<span></span>'; d.style.opacity = 0; $('guidesBox').appendChild(d); gEls[key] = d; }
+    return gEls[key];
+  }
+  function buildGuides(L, blurH, blur) {
     const box = $('guidesBox'); if (!box) return;
-    if (!$('phone').classList.contains('guides')) { if (box.innerHTML) box.innerHTML = ''; return; }
-    const p = cfg.page, land = cfg.orient === 'h', y = lastY, out = [];
+    if (!$('phone').classList.contains('guides')) { for (const k in gEls) { gEls[k].remove(); delete gEls[k]; } return; }
+    const p = cfg.page, land = cfg.orient === 'h', y = lastY, items = [];
     const nm = { status: 'StatusBar', topbar: subName(p, 'topbar', land), tabs: subName(p, 'tabs', land), filter: subName(p, 'filter', land).replace(' (solo vertical)', '') };
     L = L || headerElems();
     for (const e of L) {
       const top = e.pos !== undefined ? e.pos : e.nat - y;
-      if (top + e.H <= 0) continue;
-      out.push(`<div class="gbox" style="top:${top}px;height:${e.H}px"><span>${nm[e.k]} · ${Math.round(e.H)}px</span></div>`);
+      items.push({ key: p + ':' + e.k, col: G_COL[e.k], top, H: e.H, label: `${nm[e.k]} · ${Math.round(e.H)}px`, op: top + e.H > 0.5 ? 1 : 0 });
     }
-    if (blurOn && blurH > 0) {
-      out.push(`<div class="gbox gblur" style="top:0;height:${blurH}px"><span>Blur · ${Math.round(blurH)}px</span></div>`);
-      out.push(`<div class="gbox gblur gsh" style="top:${blurH}px;height:16px"><span>Sombra · 16px</span></div>`);
+    items.push({ key: 'blur', col: G_COL.blur, top: 0, H: Math.max(0, blurH), label: `Blur · ${Math.round(blurH)}px`, op: blur, right: true });
+    items.push({ key: 'shadow', col: G_COL.shadow, top: Math.max(0, blurH), H: 16, label: 'Sombra · 16px', op: blur, right: true });
+    const live = new Set(items.map(i => i.key));
+    for (const k in gEls) if (!live.has(k)) { gEls[k].remove(); delete gEls[k]; }   // otra página: fuera
+    for (const it of items) {
+      const d = gEl(it.key);
+      // sin líneas dobles: la línea inferior solo si ninguna otra caja empieza justo ahí
+      const joined = items.some(o => o !== it && o.op > 0 && Math.abs(o.top - (it.top + it.H)) < 0.5);
+      d.style.top = it.top + 'px'; d.style.height = it.H + 'px';
+      d.style.borderTopColor = it.col; d.style.borderBottomColor = joined ? 'transparent' : it.col;
+      d.style.opacity = it.op; d.style.zIndex = it.right ? 41 : 40;
+      const sp = d.firstChild; sp.textContent = it.label; sp.style.color = it.col; sp.className = it.right ? 'r' : '';
     }
-    box.innerHTML = out.join('');
   }
   $('copyCfg2').addEventListener('click', async () => {
     const t = $('cfgText'); t.value = JSON.stringify(cfg, null, 2);
