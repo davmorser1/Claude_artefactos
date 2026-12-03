@@ -437,9 +437,7 @@
         <div class="hud" id="hud"></div>
 
         <!-- Guías -->
-        <div class="guide" style="top:42px"><span>42 · fin StatusBar</span></div>
-        <div class="guide" style="top:106px"><span>106 · FilterSet anclado</span></div>
-        <div class="guide g170" style="top:170px"><span>170 · inicio contenido</span></div>
+        <div id="guidesBox"></div>
       </div>
     </div>
     <div class="stage-hint">Arrastra con el ratón o el lápiz, o usa la rueda o el trackpad dentro del móvil</div>
@@ -1036,6 +1034,7 @@
     applyBlurStyle();
     if (document.activeElement !== $('cfgText')) $('cfgText').value = JSON.stringify(cfg, null, 2);
     renderBehav();
+    requestAnimationFrame(buildGuides);
     document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === cfg.mode));
     $('phone').classList.toggle('real', cfg.mode === 'real');
     document.querySelectorAll('#orientSeg button').forEach(b => b.classList.toggle('on', b.dataset.o === cfg.orient));
@@ -1132,7 +1131,25 @@
   $('ease').addEventListener('change', e => { cfg.ease = e.target.value; syncInputs(); save(); render(); });
   $('reset').addEventListener('click', () => { Object.assign(cfg, DEFAULTS); syncInputs(); save(); onScroll(); });
   $('jTop').addEventListener('click', () => { scroller.scrollTop = 0; });
-  $('guides').addEventListener('change', e => $('phone').classList.toggle('guides', e.target.checked));
+  $('guides').addEventListener('change', e => { $('phone').classList.toggle('guides', e.target.checked); buildGuides(); });
+  // Guías: solo los elementos de la página actual, con su posición y alto reales (medidos con scroll 0)
+  function buildGuides() {
+    const box = $('guidesBox'); if (!box) return;
+    if (!$('phone').classList.contains('guides')) { box.innerHTML = ''; return; }
+    const p = cfg.page, land = cfg.orient === 'h', out = [];
+    const nm = { status: 'StatusBar', topbar: subName(p, 'topbar', land), tabs: subName(p, 'tabs', land), filter: subName(p, 'filter', land).replace(' (solo vertical)', '') };
+    let prevEnd = 0;
+    for (const e of headerElems()) {
+      const top = Math.round(e.nat), end = Math.round(e.nat + e.H);
+      if (top !== prevEnd) out.push([top, `${top} · inicio ${nm[e.k]}`]);
+      out.push([end, `${end} · fin ${nm[e.k]} (${Math.round(e.H)}px)`]);
+      prevEnd = end;
+    }
+    const c = Math.round(parseFloat(getComputedStyle(content).paddingTop) || 0);
+    if (!out.some(g => g[0] === c)) out.push([c, `${c} · inicio contenido`]);
+    else out.forEach(g => { if (g[0] === c) g[1] += ' · inicio contenido'; });
+    box.innerHTML = out.sort((a, b) => a[0] - b[0]).map(([t, l]) => `<div class="guide" style="top:${t}px"><span>${l}</span></div>`).join('');
+  }
   $('copyCfg2').addEventListener('click', async () => {
     const t = $('cfgText'); t.value = JSON.stringify(cfg, null, 2);
     try { await navigator.clipboard.writeText(t.value); const c = $('copied2'); c.style.opacity = 1; setTimeout(() => c.style.opacity = 0, 1200); }
