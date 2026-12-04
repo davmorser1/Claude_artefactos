@@ -642,9 +642,15 @@
 
 <script>
 (() => {
-  const DEFAULTS = { dStatus: 64, dBlur: 130, dReveal: 100, tReveal: 690, ease: 'linear', mode: 'layout', orient: 'v', page: 'home', os: 'ios', blurAndroid: { color: '#000000', op: 75, amt: 20 }, blurIos: { color: '#000000', op: 75, amt: 20 } };   // configuración de David (27/11)
-  const cfg = { ...DEFAULTS };
-  try { const saved = JSON.parse(localStorage.getItem('navsys-cfg-v6') || '{}'); Object.assign(cfg, saved); cfg.dStatus = Math.min(64, cfg.dStatus); } catch (e) {}
+  const DEFAULTS = { dStatus: 64, dBlur: 130, dReveal: 100, tReveal: 690, ease: 'linear', mode: 'layout', orient: 'v', page: 'home', os: 'android',
+    blurAndroid: { color: '#000000', op: 91, amt: 0 }, blurIos: { color: '#000000', op: 86, amt: 19 },
+    behav: { home: { topbar: { fixed: false, ret: 'top' }, filter: { fixed: true, ret: 'scroll' } },
+             section: { topbar: { fixed: false, ret: 'top' } },
+             level2: { topbar: { fixed: false, ret: 'scroll' } },
+             detail: { topbar: { fixed: false, ret: 'scroll' }, tabs: { fixed: true, ret: 'scroll' } },
+             search: { tabs: { fixed: true, ret: 'scroll' }, filter: { fixed: true, ret: 'scroll' } } } };   // configuración de David (03/12)
+  const cfg = JSON.parse(JSON.stringify(DEFAULTS));
+  try { const saved = JSON.parse(localStorage.getItem('navsys-cfg-v7') || '{}'); Object.assign(cfg, saved); cfg.dStatus = Math.min(64, cfg.dStatus); } catch (e) {}
   // Blur por sistema (migra la config única anterior a ambos)
   if (cfg.blurColor !== undefined) { const b = { color: cfg.blurColor, op: cfg.blurOp ?? 75, amt: cfg.blurAmt ?? 20 }; cfg.blurAndroid = { ...b }; cfg.blurIos = { ...b }; delete cfg.blurColor; delete cfg.blurOp; delete cfg.blurAmt; }
   cfg.blurAndroid = { ...DEFAULTS.blurAndroid, ...cfg.blurAndroid }; cfg.blurIos = { ...DEFAULTS.blurIos, ...cfg.blurIos };
@@ -1089,7 +1095,7 @@
     const rc = document.querySelector('.real-c'); rc.style.setProperty('--k', (content.clientWidth || (land ? 800 : 360)) / (land ? 800 : 360));
     $('pseudo').textContent = pseudo();
   }
-  function save() { try { const c = { ...cfg }; if (document.body.classList.contains('fs')) delete c.orient; localStorage.setItem('navsys-cfg-v6', JSON.stringify(c)); } catch (e) {} }
+  function save() { try { const c = { ...cfg }; if (document.body.classList.contains('fs')) delete c.orient; localStorage.setItem('navsys-cfg-v7', JSON.stringify(c)); } catch (e) {} }
   keys.forEach(k => {
     const set = v => { const n = Number(v); if (!isFinite(n)) return; cfg[k] = Math.min(Number($(k).max), Math.max(Number($(k).min), n)); syncInputs(); save(); onScroll(); };
     $(k).addEventListener('input', e => set(e.target.value));
