@@ -714,16 +714,17 @@
   function detailRectsH() {
     return DETAIL_RECTS_H.map(([x, y, w, h], i) => {
       const rad = i === 0 ? '24px 24px 0 0' : Math.min(h / 2, h >= 41 ? 21 : 14) + 'px';
-      return `<div class="ph${i === 0 ? ' cov' : ''}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${rad}"></div>`;
+      return `<div class="ph${i === 0 ? ' cov' : ''}" style="left:${(x / 800 * 100).toFixed(3)}%;top:${y}px;width:${(w / 800 * 100).toFixed(3)}%;height:${h}px;border-radius:${rad}"></div>`;
     }).join('');
   }
   function detailRects(W) {
     const k = W / 360;
     return DETAIL_RECTS.map(([x, y, w, h]) => {
       const cover = h === 226, r = cover ? 0 : (h <= 23 ? h / 2 : h === 32 ? 16 : 12);
-      const L = cover ? 0 : Math.round(x * k), Wd = cover ? W : Math.round(w * k);
+      // horizontal en % del ancho de Figma (360) → se ajusta a cualquier ancho de móvil; alturas en dp como en Figma
+      const L = cover ? 0 : x / 360 * 100, Wd = cover ? 100 : w / 360 * 100;
       const rad = cover ? '24px 24px 0 0' : r + 'px';   // portada: esquinas superiores redondeadas
-      return `<div class="ph${cover ? ' cov' : ''}" style="left:${L}px;top:${y - 42}px;width:${Wd}px;height:${h}px;border-radius:${rad}"></div>`;
+      return `<div class="ph${cover ? ' cov' : ''}" style="left:${L.toFixed(3)}%;top:${y - 42}px;width:${Wd.toFixed(3)}%;height:${h}px;border-radius:${rad}"></div>`;
     }).join('');
   }
   // Buscador (Figma · Search): título + rejilla de pósters. Vertical 2 col (159×240), horizontal 4 col (182×275)
