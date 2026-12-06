@@ -888,7 +888,7 @@
     const y = lastY, ease = EASES[cfg.ease] || EASES.linear;
     const grad = ease(clamp(y / cfg.dStatus));         // StatusBar: Transparent → Degree (D1)
     const L = headerElems();
-    let cur = 0, B = null;
+    let cur = 0, B = null; const HE = [];
     for (const e of L) {
       const st = hs(e.k), N = e.nat - y;
       st.cur = cur;
@@ -900,16 +900,23 @@
       e.el.style.visibility = pos + e.H <= 0.5 ? 'hidden' : 'visible';
       // TopBar de Home vertical: logo e iconos se desvanecen mientras pasan por detrás de lo que tienen encima
       if (e.c) e.c.style.opacity = 1 - clamp((cur - pos - 16) / (e.H - 16));
-      if (inHeader) { cur = Math.max(cur, pos + e.H); if (e.k !== 'status' && pos + e.H > e.cur + 0.5) B = e; }
+      if (inHeader) { cur = Math.max(cur, pos + e.H); if (e.k !== 'status' && pos + e.H > e.cur + 0.5) { B = e; HE.push(e); } }
     }
     // Blur: contenido que ha pasado por debajo del elemento más bajo de la cabecera (S), entra en D2.
     // Si ese elemento no es fijo, el blur va con lo visible de él y al bajar nunca crece.
     let blur = 0, hbH = STATUS_H, S = 0;
     if (B) {
-      S = (B.pos + B.H) - (B.N + B.H);
-      const vis = B.fixed ? 1 : clamp((B.pos + B.H - B.cur) / B.H);
-      blur = ease(clamp((S - (B.fixed ? 0 : 1)) / cfg.dBlur)) * vis;
-      if (!B.fixed && y > blurPrevY) blur = Math.min(blur, blurPrev);
+      // La opacidad es la mayor de las de los elementos que forman la cabecera: si uno deja de estar anclado
+      // (p. ej. la TabsRow vuelve al contenido) y otro se mantiene, el blur solo cambia de alto, no de transparencia.
+      let top = null;
+      for (const e of HE) {
+        const Se = e.pos - e.N;
+        const vis = e.fixed ? 1 : clamp((e.pos + e.H - e.cur) / e.H);
+        const v = ease(clamp((Se - (e.fixed ? 0 : 1)) / cfg.dBlur)) * vis;
+        if (top === null || v > blur) { blur = v; top = e; }
+      }
+      S = B.pos - B.N;
+      if (top && !top.fixed && y > blurPrevY) blur = Math.min(blur, blurPrev);
       hbH = B.pos + B.H;
     }
     blurPrevY = y; blurPrev = blur;
