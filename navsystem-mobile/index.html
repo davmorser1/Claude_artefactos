@@ -274,7 +274,8 @@
   .bh-head{margin-bottom:8px;color:#e6e6e6}
   .bh-seg{display:flex;flex-wrap:wrap;justify-self:start;margin-bottom:10px}
   .bh-seg button{padding:5px 9px}
-  .bh-row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+  .bh-row.off .nm{opacity:.45}
+  .bh-row{display:grid;grid-template-columns:1fr auto auto auto;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
   .bh-row:first-child{border-top:0}
   .bh-row .nm{color:#e6e6e6}
   .bh-row .nm em{display:block;font-style:normal;font-size:11px;color:var(--muted)}
@@ -803,10 +804,11 @@
   function renderBehav() {
     const p = cfg.page, land = cfg.orient === 'h';
     document.querySelectorAll('#bhPageSeg button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
-    $('bhRows').innerHTML = PAGE_ELEMS[p].map(e => { const c = bh(p, e); return `<div class="bh-row" data-e="${e}">
+    $('bhRows').innerHTML = PAGE_ELEMS[p].map(e => { const c = bh(p, e); return `<div class="bh-row${c.visible === false ? ' off' : ''}" data-e="${e}">
       <span class="nm">${p === 'search' && e === 'filter' ? 'Search input' : NAMES[e]}<em>${subName(p, e, land)}</em></span>
-      <label><input type="checkbox" ${c.fixed ? 'checked' : ''}> Fijo</label>
-      <select ${c.fixed ? 'disabled' : ''} title="Cuándo vuelve"><option value="scroll" ${c.ret === 'scroll' ? 'selected' : ''}>Vuelve con scroll ↑</option><option value="top" ${c.ret === 'top' ? 'selected' : ''}>Vuelve al llegar arriba</option></select>
+      <label title="Mostrar u ocultar el elemento; los de debajo se recolocan"><input type="checkbox" data-f="visible" ${c.visible !== false ? 'checked' : ''}> Visible</label>
+      <label><input type="checkbox" data-f="fixed" ${c.fixed ? 'checked' : ''} ${c.visible === false ? 'disabled' : ''}> Fijo</label>
+      <select ${c.fixed || c.visible === false ? 'disabled' : ''} title="Cuándo vuelve"><option value="scroll" ${c.ret === 'scroll' ? 'selected' : ''}>Vuelve con scroll ↑</option><option value="top" ${c.ret === 'top' ? 'selected' : ''}>Vuelve al llegar arriba</option></select>
     </div>`; }).join('');
   }
   // Elementos activos de la página actual, de arriba abajo
@@ -823,8 +825,11 @@
                                L.push({ k: 'tabs', el: $('tabsD'), nat: tabsStart(), H: 40, base0: true }); }
     else if (p === 'search') { L.push({ k: 'tabs', el: $('tabsQ'), nat: STATUS_H, H: 40 });
                                L.push({ k: 'filter', el: $('searchIn'), nat: FILTER_TOP, H: 80 }); }
-    L.forEach(e => { if (e.k === 'status') { e.fixed = true; e.ret = 'top'; return; } const c = bh(p, e.k); e.fixed = c.fixed; e.ret = c.ret; });
-    return L;
+    L.forEach(e => { e.base = e.base0 ? 0 : e.nat; if (e.k === 'status') { e.fixed = true; e.ret = 'top'; return; } const c = bh(p, e.k); e.fixed = c.fixed; e.ret = c.ret; e.visible = c.visible !== false; });
+    // Elementos desactivados: fuera de la pila; los apilados de debajo suben (la TabsRow de Detail va en el contenido y no se mueve)
+    let top = 0; const V = [];
+    for (const e of L) { if (e.k !== 'status' && !e.visible) continue; if (!e.base0) { e.nat = top; top += e.H; } V.push(e); }
+    return V;
   }
   // Estado por elemento: uT (lo que pide el scroll) y u (lo pintado, limitado por T al entrar); cur = borde de encima
   let HS = {};                                     // k → { uT, u, cur, pos, capped }
@@ -899,7 +904,7 @@
       st.pos = pos;
       const inHeader = pos > N + 0.5 || N <= cur + 0.5;  // despegado del contenido o pegado al borde de encima
       e.pos = pos; e.N = N; e.inHeader = inHeader; e.cur = cur;
-      e.el.style.transform = `translateY(${pos - (e.base0 ? 0 : e.nat)}px)`;
+      e.el.style.transform = `translateY(${pos - e.base}px)`;
       e.el.style.visibility = pos + e.H <= 0.5 ? 'hidden' : 'visible';
       // TopBar de Home vertical: logo e iconos se desvanecen mientras pasan por detrás de lo que tienen encima
       if (e.c) e.c.style.opacity = 1 - clamp((cur - pos - 16) / (e.H - 16));
@@ -1102,6 +1107,15 @@
     $('tabsRow').style.padding = land ? '0 32px' : '0 16px';
     const off = 42 - STATUS_H;
     content.style.paddingTop = ((srch ? (showReal ? 162 : (land ? 172 : 170)) - off : lvl2 ? FILTER_TOP + (showReal ? 0 : 8) : det ? (showReal && !land ? 38 : 42) - off : barOnly ? FILTER_TOP : FILTER_TOP + 64)) + 'px';
+    // elementos desactivados en la página: no se muestran y el contenido sube lo que ocupaban (salvo TabsRow de Detail, que va en el contenido)
+    const hidMap = { home: land ? { topbar: 'topbarL' } : { topbar: 'topbar', filter: 'filterset' }, section: { topbar: 'topbarS' }, level2: { topbar: 'topbarC' }, detail: { topbar: 'topbarD', tabs: 'tabsD' }, search: { tabs: 'tabsQ', filter: 'searchIn' } }[cfg.page] || {};
+    let hidH = 0;
+    for (const [k, id] of Object.entries(hidMap)) {
+      const off = bh(cfg.page, k) && bh(cfg.page, k).visible === false;
+      if (!off && $(id).dataset.hid) { $(id).style.display = ''; delete $(id).dataset.hid; }
+      if (off) { $(id).style.display = 'none'; $(id).dataset.hid = '1'; if (!(cfg.page === 'detail' && k === 'tabs') && !(cfg.page === 'detail')) hidH += (k === 'filter' ? (srch ? 80 : 64) : k === 'tabs' ? 40 : TOPBAR_H); }
+    }
+    if (hidH) content.style.paddingTop = (parseFloat(content.style.paddingTop) - hidH) + 'px';
     const rc = document.querySelector('.real-c'); rc.style.setProperty('--k', (content.clientWidth || (land ? 800 : 360)) / (land ? 800 : 360));
     $('pseudo').textContent = pseudo();
   }
@@ -1146,7 +1160,7 @@
   $('bhRows').addEventListener('change', e => {
     const row = e.target.closest('.bh-row'); if (!row) return;
     const c = bh(cfg.page, row.dataset.e);
-    if (e.target.type === 'checkbox') c.fixed = e.target.checked; else c.ret = e.target.value;
+    if (e.target.dataset.f === 'visible') c.visible = e.target.checked; else if (e.target.type === 'checkbox') c.fixed = e.target.checked; else c.ret = e.target.value;
     resetHeader(); syncInputs(); save(); onScroll();
   });
   $('ease').addEventListener('change', e => { cfg.ease = e.target.value; syncInputs(); save(); render(); });
